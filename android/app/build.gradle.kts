@@ -10,8 +10,13 @@ android {
         applicationId = "com.accessai.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0-phase2"
+        versionCode = 3
+        versionName = "0.3.0-phase3"
+
+        // Default backend URL targets the local FastAPI server from an Android Emulator.
+        // For a physical phone on Wi-Fi, replace with your PC LAN IP (e.g. http://192.168.1.5:8000/)
+        // or the deployed HTTPS Render URL (Phase 7).
+        buildConfigField("String", "DEFAULT_BACKEND_URL", "\"http://10.0.2.2:8000/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -52,6 +57,13 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.exifinterface)
+
+    // Phase 3: Retrofit, OkHttp, and Coroutines
+    implementation(libs.squareup.retrofit)
+    implementation(libs.squareup.retrofit.gson)
+    implementation(libs.squareup.okhttp)
+    implementation(libs.squareup.okhttp.logging)
+    implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
 }

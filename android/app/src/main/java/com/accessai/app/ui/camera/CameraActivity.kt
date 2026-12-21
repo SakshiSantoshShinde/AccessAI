@@ -27,6 +27,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.accessai.app.R
+import com.accessai.app.data.remote.ApiResult
+import com.accessai.app.data.repository.VisionRepository
 import com.accessai.app.databinding.ActivityCameraBinding
 import com.accessai.app.util.AudioCueHelper
 import com.accessai.app.util.ImageProcessor
@@ -37,6 +39,7 @@ import com.accessai.app.voice.VoiceCommand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
  * Accessible CameraX screen supporting live capture, gallery Photo Picker,
@@ -53,6 +56,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private lateinit var ttsManager: TtsManager
     private lateinit var speechManager: SpeechCommandManager
     private val audioCueHelper = AudioCueHelper()
+    private val visionRepository = VisionRepository()
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var imageCapture: ImageCapture? = null
@@ -155,6 +159,10 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             }
         }
 
+        binding.btnUploadBackend.setOnClickListener {
+            uploadCapturedImageToBackend()
+        }
+
         binding.btnGallery.setOnClickListener {
             ttsManager.stop()
             galleryPickerLauncher.launch(
@@ -208,6 +216,8 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                         binding.previewView.visibility = View.GONE
                         binding.ivCapturedPreview.visibility = View.VISIBLE
                         binding.tvCaptureMeta.visibility = View.VISIBLE
+                        binding.btnUploadBackend.visibility = View.VISIBLE
+                        binding.btnUploadBackend.isEnabled = !state.isProcessing
                         binding.tvCaptureMeta.text = getString(
                             R.string.camera_capture_meta,
                             state.capturedWidth,
@@ -225,6 +235,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                         binding.ivCapturedPreview.visibility = View.GONE
                         binding.ivCapturedPreview.setImageDrawable(null)
                         binding.tvCaptureMeta.visibility = View.GONE
+                        binding.btnUploadBackend.visibility = View.GONE
                         binding.btnCapture.text = getString(R.string.action_capture_image)
                         binding.btnCapture.contentDescription = getString(R.string.desc_capture_image)
                     }
@@ -393,6 +404,50 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         )
         viewModel.clearCapturedImage(message)
         ttsManager.speak(message)
+    }
+
+    private fun uploadCapturedImageToBackend() {
+        val state = viewModel.uiState.value
+        val path = state.capturedPreviewPath ?: return
+        val file = File(path)
+        if (!file.exists()) {
+            val msg = getString(R.string.camera_capture_failed, "image file no longer in cache")
+            viewModel.onProcessingFailed(msg)
+            ttsManager.speak(msg)
+            return
+        }
+
+        val uploadingMsg = getString(R.string.camera_uploading)
+        viewModel.onProcessingStarted(uploadingMsg)
+        ttsManager.speak(uploadingMsg)
+
+        lifecycleScope.launch {
+            val outcomeMessage = when (state.mode) {
+                CameraMode.DESCRIBE_SURROUNDINGS -> when (val res = visionRepository.describeImage(file)) {
+                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.description)
+                    is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
+                }
+                CameraMode.IDENTIFY_OBJECTS -> when (val res = visionRepository.identifyObjects(file)) {
+                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.summary)
+                    is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
+                }
+                CameraMode.READ_TEXT -> when (val res = visionRepository.readTextCloud(file)) {
+                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.extractedText)
+                    is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
+                }
+                CameraMode.ASK_QUESTION -> when (
+                    val res = visionRepository.askAboutImage(
+                        imageFile = file,
+                        question = "What is visible in this image?",
+                    )
+                ) {
+                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.answer)
+                    is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
+                }
+            }
+            viewModel.onProcessingFailed(outcomeMessage)
+            ttsManager.speak(outcomeMessage)
+        }
     }
 
     private fun requestMicAndListen() {

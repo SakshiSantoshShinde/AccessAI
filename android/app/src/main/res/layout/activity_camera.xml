@@ -146,6 +146,20 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
+        <!-- Real FastAPI upload test button (shown after capture/selection) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUploadBackend"
+            style="@style/Widget.AccessAI.ActionButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:contentDescription="@string/desc_upload_backend"
+            android:gravity="center"
+            android:minHeight="56dp"
+            android:text="@string/action_upload_backend"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
         <!-- Primary capture / retake button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCapture"

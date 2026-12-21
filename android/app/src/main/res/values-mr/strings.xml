@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वत्रिक दृश्य सहाय्य</string>
     <string name="home_welcome_message">AccessAI मध्ये आपले स्वागत आहे. आपल्याला काय करायचे आहे? बटण दाबा किंवा बोला बटणावर टॅप करून कमांड द्या.</string>
-    <string name="phase_badge">फेज 2 • व्हॉइस आणि कॅमेरा</string>
+    <string name="phase_badge">फेज 3 • बॅकएंड आणि API</string>
 
     <string name="action_describe_surroundings">परिसराचे वर्णन करा</string>
     <string name="desc_describe_surroundings">कॅमेरा उघडून फोटो काढा. AI वर्णन फेज 4 मध्ये जोडले जाईल.</string>
@@ -48,6 +48,11 @@
     <string name="camera_capture_failed">फोटो काढता आला नाही: %1$s. पुन्हा प्रयत्न करा.</string>
     <string name="camera_captured_phase2_notice">फोटो विश्लेषणासाठी तयार आहे (%1$d बाय %2$d पिक्सेल, %3$d किलोबाइट). बॅकएंड अपलोड फेज 3 मध्ये आणि AI वर्णन फेज 4 मध्ये जोडले जाईल.</string>
     <string name="camera_capture_meta">तयार: %1$d × %2$d px • %3$d KB (तात्पुरता कॅश)</string>
+    <string name="action_upload_backend">बॅकएंडवर पाठवा</string>
+    <string name="desc_upload_backend">FastAPI बॅकएंड कनेक्शन तपासण्यासाठी फोटो अपलोड करा.</string>
+    <string name="camera_uploading">फोटो AccessAI बॅकएंडवर अपलोड होत आहे. कृपया प्रतीक्षा करा.</string>
+    <string name="camera_upload_success">बॅकएंडकडून उत्तर मिळाले: %1$s</string>
+    <string name="camera_upload_error">बॅकएंड संदेश: %1$s</string>
     <string name="gallery_cancelled">गॅलरी निवड रद्द केली.</string>
     <string name="action_capture_image">फोटो काढा</string>
     <string name="desc_capture_image">कॅमेऱ्याने फोटो काढा आणि विश्लेषणासाठी तयार करा.</string>

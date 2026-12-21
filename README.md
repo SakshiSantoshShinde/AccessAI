@@ -8,12 +8,12 @@ Developed as a B.Tech IT capstone project for **Lenovo Bharat Cares**, aligned w
 
 ## Project Status
 
-- **Current Phase:** Phase 2 – Voice Interaction & CameraX Complete
+- **Current Phase:** Phase 3 – FastAPI API & Android Retrofit Connection Complete
 - **Completed:**
   - Phase 1: Project structure, FastAPI backend skeleton (`/api/health`), Android MVVM skeleton, accessible Home Screen (English/Hindi/Marathi).
-  - Phase 2: `TtsManager` (welcome speech, repeat, sentence-level pause/resume, stop, audio focus, locale check), `SpeechCommandManager` + `VoiceCommandParser` (push-to-talk English/Hindi/Marathi commands), `AudioCueHelper`, `ImageProcessor` (EXIF fix, max 1024px resize, JPEG 80% temp cache), and accessible `CameraActivity` (CameraX + Photo Picker + voice commands).
+  - Phase 2: `TtsManager` (welcome speech, repeat, sentence-level pause/resume, stop, audio focus), `SpeechCommandManager` + `VoiceCommandParser` (English/Hindi/Marathi), `AudioCueHelper`, `ImageProcessor` (EXIF fix, <= 1024px resize), and accessible `CameraActivity` (CameraX + Photo Picker).
+  - Phase 3: Full FastAPI REST endpoints (`/api/visual/describe`, `/api/visual/objects`, `/api/visual/ask`, `/api/ocr/read`, `/api/ocr/summarize`), Pillow in-memory validation & preprocessing, honest HTTP `503` when no AI key is configured, Android Retrofit/OkHttp + `VisionRepository`, network security config, and live upload button in `CameraActivity`.
 - **Upcoming:**
-  - Phase 3: FastAPI image upload endpoints & Retrofit integration
   - Phase 4: Real Vision-Language Model integration (Gemini API + optional OpenRouter fallback)
   - Phase 5: On-device ML Kit OCR (Latin + Devanagari) & contextual VQA
   - Phase 6: Accessibility settings (DataStore), history (Room), full TalkBack polish

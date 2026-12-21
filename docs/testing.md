@@ -27,7 +27,16 @@ Actual verification results are recorded phase by phase. No unverified metrics o
 | Camera & mic permission denial | Physical Android device | Graceful spoken error + Gallery/touch fallback | Pending user device test |
 | Hindi & Marathi TTS voice pack availability | Physical Android device | Speaks target language or falls back cleanly to English | Pending user device test |
 
-## Upcoming Test Matrix (Phases 3–7)
+## Phase 3 — FastAPI Backend & Android Retrofit Connection
+
+| Check | Method | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| FastAPI `pytest` suite (`test_health.py` + `test_visual_api.py`) | `.\.venv\Scripts\pytest.exe -v` | All 9 tests pass (health, empty/corrupt reject, invalid history, honest `503`, `422`) | Passed (`9 passed in 0.75s`) |
+| Android unit tests (`HomeViewModelTest`, `VoiceCommandParserTest`, `CameraViewModelTest`, `VisionRepositoryTest`) | `.\gradlew.bat testDebugUnitTest` | All 11 tests pass | Passed (`BUILD SUCCESSFUL`) |
+| Android debug APK build (with Retrofit/OkHttp/Coroutines) | `.\gradlew.bat assembleDebug` | Builds `app-debug.apk` cleanly | Passed (`BUILD SUCCESSFUL`, 46 tasks) |
+| Live Android -> FastAPI multipart upload | Emulator (`10.0.2.2:8000`) or Wi-Fi phone | Server validates image and returns honest `503 AI_NOT_CONFIGURED` spoken by TTS | Pending user live test |
+
+## Upcoming Test Matrix (Phases 4–7)
 
 - CameraX capture & gallery picking (good light, low light, blurry images)
 - Push-to-talk `SpeechRecognizer` commands & TTS audio-focus conflict handling
