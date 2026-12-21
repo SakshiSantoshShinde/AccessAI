@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.update
 
 /**
  * ViewModel for the Home Screen.
- * Manages accessible status state independently of the Activity lifecycle.
+ * Manages accessible status, voice listening state, and TTS playback state
+ * independently of the Activity lifecycle.
  */
 class HomeViewModel : ViewModel() {
 
@@ -19,9 +20,27 @@ class HomeViewModel : ViewModel() {
         _uiState.update { current ->
             current.copy(
                 statusMessageRes = action.statusMessageRes,
+                customStatusText = null,
                 lastSelectedAction = action,
                 announcementCounter = current.announcementCounter + 1,
             )
         }
+    }
+
+    fun showCustomStatus(text: String) {
+        _uiState.update { current ->
+            current.copy(
+                customStatusText = text,
+                announcementCounter = current.announcementCounter + 1,
+            )
+        }
+    }
+
+    fun onListeningChanged(listening: Boolean) {
+        _uiState.update { it.copy(isListening = listening) }
+    }
+
+    fun onSpeechStateChanged(speaking: Boolean, paused: Boolean) {
+        _uiState.update { it.copy(isSpeaking = speaking, isPaused = paused) }
     }
 }

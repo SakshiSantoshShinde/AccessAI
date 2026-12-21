@@ -2,20 +2,20 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वभौमिक दृश्य सहायता</string>
-    <string name="home_welcome_message">AccessAI में आपका स्वागत है। नीचे दिए गए विकल्प चुनें। वॉइस कमांड फेज 2 में जोड़े जाएंगे।</string>
-    <string name="phase_badge">फेज 1 • सेटअप और होम</string>
+    <string name="home_welcome_message">AccessAI में आपका स्वागत है। आप क्या करना चाहते हैं? कोई बटन दबाएं या बोलें बटन दबाकर कमांड दें।</string>
+    <string name="phase_badge">फेज 2 • वॉइस और कैमरा</string>
 
     <string name="action_describe_surroundings">आसपास का वर्णन करें</string>
-    <string name="desc_describe_surroundings">अपने आसपास के दृश्य का विवरण सुनने के लिए। फेज 2 और फेज 4 में उपलब्ध होगा।</string>
+    <string name="desc_describe_surroundings">कैमरा खोलकर तस्वीर लें। AI विवरण फेज 4 में जुड़ेगा।</string>
 
     <string name="action_read_text">टेक्स्ट पढ़ें</string>
-    <string name="desc_read_text">दस्तावेज़, किताबें, बोर्ड और लेबल पढ़ें। फेज 5 में उपलब्ध होगा।</string>
+    <string name="desc_read_text">कैमरा खोलकर दस्तावेज़ स्कैन करें। ML Kit OCR फेज 5 में जुड़ेगा।</string>
 
     <string name="action_identify_objects">वस्तुएं पहचानें</string>
-    <string name="desc_identify_objects">आम वस्तुओं और उनकी स्थिति की पहचान करें। फेज 4 में उपलब्ध होगा।</string>
+    <string name="desc_identify_objects">वस्तुओं की तस्वीर लें। AI पहचान फेज 4 में जुड़ेगी।</string>
 
     <string name="action_ask_question">प्रश्न पूछें</string>
-    <string name="desc_ask_question">खींची गई तस्वीर के बारे में प्रश्न पूछें। फेज 5 में उपलब्ध होगा।</string>
+    <string name="desc_ask_question">तस्वीर लेकर प्रश्न पूछने के लिए तैयार करें। Visual Q&amp;A फेज 5 में जुड़ेगा।</string>
 
     <string name="action_history">इतिहास</string>
     <string name="desc_history">सहेजे गए विवरण देखें या हटाएं। फेज 6 में उपलब्ध होगा।</string>
@@ -24,20 +24,57 @@
     <string name="desc_settings">भाषा, बोलने की गति और कॉन्ट्रास्ट बदलें। फेज 6 में उपलब्ध होगा।</string>
 
     <string name="action_help">सहायता</string>
-    <string name="desc_help">वॉइस कमांड और एक्सेसिबिलिटी टिप्स जानें।</string>
+    <string name="desc_help">वॉइस कमांड और एक्सेसिबिलिटी टिप्स सुनें।</string>
 
     <string name="action_voice_command">बोलने के लिए टैप करें</string>
-    <string name="desc_voice_command">वॉइस कमांड बटन। फेज 2 में सक्रिय होगा।</string>
+    <string name="action_voice_short">बोलें</string>
+    <string name="action_listening">सुन रहा हूँ…</string>
+    <string name="desc_voice_command">वॉइस कमांड बटन। टैप करके कमांड बोलें।</string>
+
+    <string name="action_repeat">दोहराएं</string>
+    <string name="action_pause">रोकें</string>
+    <string name="action_resume">जारी रखें</string>
+    <string name="action_stop">बंद करें</string>
+    <string name="action_go_back">वापस</string>
+    <string name="desc_go_back">होम स्क्रीन पर वापस जाएं।</string>
+
+    <string name="camera_initializing">कैमरा शुरू हो रहा है…</string>
+    <string name="camera_ready_prompt">%1$s के लिए कैमरा तैयार है। फोन को सामने रखें और कैप्चर दबाएं या कैप्चर बोलें।</string>
+    <string name="camera_processing">तस्वीर तैयार हो रही है। कृपया प्रतीक्षा करें।</string>
+    <string name="camera_not_ready">कैमरा अभी शुरू हो रहा है। कृपया थोड़ी देर में प्रयास करें।</string>
+    <string name="camera_permission_rationale">तस्वीर लेने के लिए कैमरा अनुमति आवश्यक है। आप गैलरी से भी चुन सकते हैं।</string>
+    <string name="camera_permission_denied">कैमरा अनुमति अस्वीकार की गई। आप सेटिंग्स से अनुमति दें या गैलरी चुनें।</string>
+    <string name="camera_start_failed">कैमरा शुरू नहीं हो सका: %1$s। आप गैलरी से तस्वीर चुन सकते हैं।</string>
+    <string name="camera_capture_failed">तस्वीर नहीं ली जा सकी: %1$s। फिर प्रयास करें।</string>
+    <string name="camera_captured_phase2_notice">तस्वीर विश्लेषण के लिए तैयार है (%1$d गुणा %2$d पिक्सेल, %3$d किलोबाइट)। बैकएंड अपलोड फेज 3 में और AI विवरण फेज 4 में जुड़ेगा।</string>
+    <string name="camera_capture_meta">तैयार: %1$d × %2$d px • %3$d KB (अस्थायी कैश)</string>
+    <string name="gallery_cancelled">गैलरी चयन रद्द किया गया।</string>
+    <string name="action_capture_image">तस्वीर लें</string>
+    <string name="desc_capture_image">कैमरे से फोटो लें और विश्लेषण के लिए तैयार करें।</string>
+    <string name="action_retake">फिर से लें</string>
+    <string name="desc_retake_image">प्रीव्यू हटाकर लाइव कैमरे पर लौटें।</string>
+    <string name="action_gallery">गैलरी</string>
+    <string name="desc_choose_gallery">गैलरी से मौजूदा तस्वीर चुनें।</string>
+    <string name="desc_camera_preview">लाइव कैमरा प्रीव्यू।</string>
+    <string name="desc_captured_preview">ली गई या चुनी गई तस्वीर का प्रीव्यू।</string>
+    <string name="camera_voice_help">फोटो लेने के लिए कैप्चर, दोहराने के लिए दोहराएं, चुप कराने के लिए रुकें, या वापस जाने के लिए वापस बोलें।</string>
+
+    <string name="voice_listening_status">आपके कमांड की प्रतीक्षा…</string>
+    <string name="voice_permission_denied">वॉइस कमांड के लिए माइक्रोफोन अनुमति आवश्यक है। आप बटन उपयोग कर सकते हैं।</string>
+    <string name="voice_stopped">आवाज़ बंद कर दी गई।</string>
+    <string name="voice_unknown_command">मैंने %1$s सुना, लेकिन कमांड समझ नहीं आया। सहायता बोलकर कमांड सुनें।</string>
+    <string name="voice_capture_on_home">पहले कोई कैमरा मोड चुनें, जैसे आसपास का वर्णन या टेक्स्ट पढ़ें।</string>
+    <string name="voice_already_home">आप पहले से होम स्क्रीन पर हैं।</string>
 
     <string name="notice_title">सहायता सूचना</string>
-    <string name="notice_body">AccessAI केवल सहायता के लिए AI विवरण देता है। यह सफेद छड़ी, गाइड डॉग या पेशेवर सहायता का विकल्प नहीं है।</string>
+    <string name="notice_body">AccessAI केवल सहायता के लिए उपकरण देता है और फेज 4 में AI विवरण जोड़ेगा। यह सफेद छड़ी या गाइड डॉग का विकल्प नहीं है।</string>
 
-    <string name="status_describe_pending">आसपास का वर्णन अभी सक्रिय नहीं है। कैमरा फेज 2 में और AI विवरण फेज 4 में जुड़ेगा।</string>
-    <string name="status_read_text_pending">टेक्स्ट पढ़ें अभी सक्रिय नहीं है। ML Kit OCR फेज 5 में जुड़ेगा।</string>
-    <string name="status_objects_pending">वस्तु पहचान अभी सक्रिय नहीं है। AI मॉडल फेज 4 में जुड़ेगा।</string>
-    <string name="status_question_pending">प्रश्न पूछें अभी सक्रिय नहीं है। यह सुविधा फेज 5 में जुड़ेगी।</string>
+    <string name="status_describe_pending">आसपास के वर्णन के लिए कैमरा खुल रहा है। AI विवरण फेज 4 में जुड़ेगा।</string>
+    <string name="status_read_text_pending">टेक्स्ट पढ़ने के लिए कैमरा खुल रहा है। ML Kit OCR फेज 5 में जुड़ेगा।</string>
+    <string name="status_objects_pending">वस्तु पहचान के लिए कैमरा खुल रहा है। AI मॉडल फेज 4 में जुड़ेगा।</string>
+    <string name="status_question_pending">प्रश्न पूछने के लिए कैमरा खुल रहा है। Visual Q&amp;A फेज 5 में जुड़ेगा।</string>
     <string name="status_history_pending">इतिहास अभी सक्रिय नहीं है। Room डेटाबेस फेज 6 में जुड़ेगा।</string>
     <string name="status_settings_pending">सेटिंग्स अभी सक्रिय नहीं हैं। DataStore प्राथमिकताएं फेज 6 में जुड़ेंगी।</string>
-    <string name="status_help_preview">फेज 1 तैयार है। आगामी वॉइस कमांड: आसपास का वर्णन, कैप्चर, टेक्स्ट पढ़ें, वस्तु पहचान, प्रश्न पूछें, दोहराएं, रुकें और सहायता।</string>
-    <string name="status_voice_pending">वॉइस कमांड अभी सक्रिय नहीं हैं। SpeechRecognizer और TextToSpeech फेज 2 में जुड़ेंगे।</string>
+    <string name="status_help_preview">आप बोल सकते हैं: आसपास का वर्णन, टेक्स्ट पढ़ें, वस्तु पहचान, प्रश्न पूछें, कैप्चर, दोहराएं, रुकें, सहायता, या वापस।</string>
+    <string name="status_voice_pending">वॉइस कमांड देने के लिए बोलें बटन दबाएं।</string>
 </resources>

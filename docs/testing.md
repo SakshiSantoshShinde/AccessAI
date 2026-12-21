@@ -14,7 +14,20 @@ Actual verification results are recorded phase by phase. No unverified metrics o
 | Home screen TalkBack & navigation | Physical Android device + TalkBack | Logical focus order, clear labels, spoken status feedback | Pending user device test |
 | Hindi & Marathi string resources | Device locale switch | Labels display correctly in `en`, `hi`, `mr` | Pending user device test |
 
-## Upcoming Test Matrix (Phases 2–7)
+## Phase 2 — Voice Interaction & CameraX
+
+| Check | Method | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| Android unit tests (`HomeViewModelTest`, `VoiceCommandParserTest`, `CameraViewModelTest`) | `.\gradlew.bat testDebugUnitTest` | All 8 tests pass | Passed (`BUILD SUCCESSFUL`) |
+| Devanagari command parsing catch & fix | `VoiceCommandParserTest` | Preserve `\p{M}` combining marks (matras) in Hindi/Marathi | Caught failure on first run, fixed, re-verified |
+| Android debug APK build (with CameraX + ExifInterface) | `.\gradlew.bat assembleDebug` | Builds `app-debug.apk` cleanly | Passed (`BUILD SUCCESSFUL`, 46 tasks) |
+| Live CameraX preview, capture, & EXIF rotation | Physical Android device | Captures upright photo resized <= 1024px | Pending user device test |
+| Gallery Photo Picker | Physical Android device | Loads image, resizes & displays metadata | Pending user device test |
+| Push-to-talk `SpeechRecognizer` & TTS cues | Physical Android device | Commands execute without mic/TTS collision | Pending user device test |
+| Camera & mic permission denial | Physical Android device | Graceful spoken error + Gallery/touch fallback | Pending user device test |
+| Hindi & Marathi TTS voice pack availability | Physical Android device | Speaks target language or falls back cleanly to English | Pending user device test |
+
+## Upcoming Test Matrix (Phases 3–7)
 
 - CameraX capture & gallery picking (good light, low light, blurry images)
 - Push-to-talk `SpeechRecognizer` commands & TTS audio-focus conflict handling

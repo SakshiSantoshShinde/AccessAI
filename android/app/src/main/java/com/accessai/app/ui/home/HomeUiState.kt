@@ -8,6 +8,10 @@ import com.accessai.app.R
  */
 data class HomeUiState(
     @param:StringRes val statusMessageRes: Int = R.string.home_welcome_message,
+    val customStatusText: String? = null,
     val lastSelectedAction: HomeAction? = null,
     val announcementCounter: Int = 0,
+    val isListening: Boolean = false,
+    val isSpeaking: Boolean = false,
+    val isPaused: Boolean = false,
 )

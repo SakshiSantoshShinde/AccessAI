@@ -2,21 +2,21 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
-    <string name="home_welcome_message">Welcome to AccessAI. Choose an action below. Voice commands will be enabled in Phase 2.</string>
-    <string name="phase_badge">Phase 1 • Setup &amp; Home</string>
+    <string name="home_welcome_message">Welcome to AccessAI. What would you like me to do? Tap a button or tap Speak and say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
+    <string name="phase_badge">Phase 2 • Voice &amp; Camera</string>
 
     <!-- Main actions -->
     <string name="action_describe_surroundings">Describe Surroundings</string>
-    <string name="desc_describe_surroundings">Capture and hear a description of your surroundings. Planned for Phase 2 and Phase 4.</string>
+    <string name="desc_describe_surroundings">Open the camera to capture and prepare a scene image. AI descriptions connect in Phase 4.</string>
 
     <string name="action_read_text">Read Text</string>
-    <string name="desc_read_text">Scan printed documents, books, signs, or labels using on-device OCR. Planned for Phase 5.</string>
+    <string name="desc_read_text">Open the camera to scan printed text. On-device OCR connects in Phase 5.</string>
 
     <string name="action_identify_objects">Identify Objects</string>
-    <string name="desc_identify_objects">Identify everyday objects and their positions. Planned for Phase 4.</string>
+    <string name="desc_identify_objects">Open the camera to capture objects. Real AI identification connects in Phase 4.</string>
 
     <string name="action_ask_question">Ask a Question</string>
-    <string name="desc_ask_question">Ask follow-up questions about a captured image. Planned for Phase 5.</string>
+    <string name="desc_ask_question">Open the camera to capture an image for questions. Visual Q&amp;A connects in Phase 5.</string>
 
     <string name="action_history">History</string>
     <string name="desc_history">View or delete saved text descriptions. Planned for Phase 6.</string>
@@ -25,22 +25,62 @@
     <string name="desc_settings">Adjust language, speech rate, contrast, and text size. Planned for Phase 6.</string>
 
     <string name="action_help">Help</string>
-    <string name="desc_help">Learn available voice commands and accessibility tips. Full guide planned for Phase 2 and Phase 6.</string>
+    <string name="desc_help">Hear available voice commands and accessibility tips.</string>
 
     <string name="action_voice_command">Tap to Speak</string>
-    <string name="desc_voice_command">Push-to-talk voice command button. Voice recognition will be enabled in Phase 2.</string>
+    <string name="action_voice_short">Speak</string>
+    <string name="action_listening">Listening…</string>
+    <string name="desc_voice_command">Push-to-talk voice command button. Tap and say a command.</string>
+
+    <!-- Audio controls -->
+    <string name="action_repeat">Repeat</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_go_back">Back</string>
+    <string name="desc_go_back">Go back to the home screen.</string>
+
+    <!-- Camera screen -->
+    <string name="camera_initializing">Starting camera…</string>
+    <string name="camera_ready_prompt">Camera is ready for %1$s. Point your phone toward the subject and tap Capture, or say Capture.</string>
+    <string name="camera_processing">Preparing image. Please wait.</string>
+    <string name="camera_not_ready">Camera is still starting. Please wait a moment and try again.</string>
+    <string name="camera_permission_rationale">Camera permission is needed to capture images. You can also choose an image from the gallery.</string>
+    <string name="camera_permission_denied">Camera permission was denied. You can enable it in Settings, or use the Gallery button to select a photo.</string>
+    <string name="camera_start_failed">Could not start the camera: %1$s. You can still select a photo from the gallery.</string>
+    <string name="camera_capture_failed">Image capture failed: %1$s. Please try again.</string>
+    <string name="camera_captured_phase2_notice">Image captured and prepared for analysis (%1$d by %2$d pixels, %3$d kilobytes). Backend upload starts in Phase 3 and real AI descriptions start in Phase 4.</string>
+    <string name="camera_capture_meta">Prepared: %1$d × %2$d px • %3$d KB (temporary cache)</string>
+    <string name="gallery_cancelled">Gallery selection cancelled.</string>
+    <string name="action_capture_image">Capture Image</string>
+    <string name="desc_capture_image">Take a photo with the camera and prepare it for analysis.</string>
+    <string name="action_retake">Retake Photo</string>
+    <string name="desc_retake_image">Clear the preview and return to the live camera.</string>
+    <string name="action_gallery">Gallery</string>
+    <string name="desc_choose_gallery">Select an existing image from your gallery.</string>
+    <string name="desc_camera_preview">Live camera preview.</string>
+    <string name="desc_captured_preview">Preview of the captured or selected image.</string>
+    <string name="camera_voice_help">Say Capture to take a photo, Repeat to hear the last message, Stop to silence speech, or Go back to return home.</string>
+
+    <!-- Voice feedback -->
+    <string name="voice_listening_status">Listening for your command…</string>
+    <string name="voice_permission_denied">Microphone permission is needed for voice commands. You can still use all touch buttons.</string>
+    <string name="voice_stopped">Speech stopped.</string>
+    <string name="voice_unknown_command">I heard %1$s, but did not recognize that command. Say Help to hear available commands.</string>
+    <string name="voice_capture_on_home">Open a camera mode first by saying Describe surroundings, Read text, Identify objects, or Ask a question.</string>
+    <string name="voice_already_home">You are already on the AccessAI home screen.</string>
 
     <!-- Responsible AI notice -->
     <string name="notice_title">Assistive Tool Notice</string>
-    <string name="notice_body">AccessAI provides AI-generated descriptions to assist with visual information. It is not a replacement for a white cane, guide dog, or professional mobility assistance. Descriptions may occasionally be incomplete or inaccurate.</string>
+    <string name="notice_body">AccessAI provides assistive visual tools and will add AI-generated descriptions in Phase 4. It is not a replacement for a white cane, guide dog, or professional mobility assistance.</string>
 
-    <!-- Honest Phase 1 status feedback -->
-    <string name="status_describe_pending">Describe Surroundings is not active yet. Camera capture arrives in Phase 2 and real AI descriptions arrive in Phase 4.</string>
-    <string name="status_read_text_pending">Read Text is not active yet. On-device ML Kit OCR (English, Hindi, Marathi) arrives in Phase 5.</string>
-    <string name="status_objects_pending">Identify Objects is not active yet. Real Vision-Language Model object identification arrives in Phase 4.</string>
-    <string name="status_question_pending">Ask a Question is not active yet. Contextual Visual Q&amp;A arrives in Phase 5.</string>
+    <!-- Honest status feedback -->
+    <string name="status_describe_pending">Opening camera for Describe Surroundings. Real AI descriptions connect in Phase 4.</string>
+    <string name="status_read_text_pending">Opening camera for Read Text. On-device ML Kit OCR connects in Phase 5.</string>
+    <string name="status_objects_pending">Opening camera for Identify Objects. Real AI identification connects in Phase 4.</string>
+    <string name="status_question_pending">Opening camera for Ask a Question. Contextual Visual Q&amp;A connects in Phase 5.</string>
     <string name="status_history_pending">History is not active yet. Local Room database storage with delete controls arrives in Phase 6.</string>
     <string name="status_settings_pending">Settings is not active yet. DataStore preferences for language, speech rate, and contrast arrive in Phase 6.</string>
-    <string name="status_help_preview">Phase 1 is complete. Planned voice commands: Describe surroundings, Capture, Read text, Identify objects, Ask a question, Repeat, Stop, Help, and Go back.</string>
-    <string name="status_voice_pending">Voice commands are not active yet. Android SpeechRecognizer and TextToSpeech will be integrated in Phase 2.</string>
+    <string name="status_help_preview">You can say: Describe surroundings, Read text, Identify objects, Ask a question, Capture, Repeat, Stop, Help, or Go back. You can also use any large button on the screen.</string>
+    <string name="status_voice_pending">Tap Speak to issue a voice command.</string>
 </resources>

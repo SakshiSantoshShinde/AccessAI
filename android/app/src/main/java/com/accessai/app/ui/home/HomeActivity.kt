@@ -1,30 +1,62 @@
 package com.accessai.app.ui.home
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.accessai.app.R
 import com.accessai.app.databinding.ActivityHomeBinding
+import com.accessai.app.ui.camera.CameraActivity
+import com.accessai.app.ui.camera.CameraMode
+import com.accessai.app.util.AudioCueHelper
+import com.accessai.app.voice.SpeechCommandManager
+import com.accessai.app.voice.TtsManager
+import com.accessai.app.voice.VoiceCommand
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 /**
- * Accessible Home Screen for AccessAI (Phase 1).
+ * Accessible Home Screen for AccessAI (Phase 2).
  *
- * Uses ViewBinding + MVVM (StateFlow) so all 7 main controls and the bottom
- * push-to-talk bar provide clear visual and TalkBack-friendly feedback.
+ * Integrates push-to-talk [SpeechCommandManager], [TtsManager] spoken instructions,
+ * repeat/pause/stop controls, and navigation into [CameraActivity].
  */
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private lateinit var binding: ActivityHomeBinding
     private val viewModel: HomeViewModel by viewModels()
+
+    private lateinit var ttsManager: TtsManager
+    private lateinit var speechManager: SpeechCommandManager
+    private val audioCueHelper = AudioCueHelper()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var pendingVoiceStartRunnable: Runnable? = null
     private var lastAnnouncementCounter = 0
+
+    private val micPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            beginPushToTalk()
+        } else {
+            val message = getString(R.string.voice_permission_denied)
+            viewModel.showCustomStatus(message)
+            audioCueHelper.playError()
+            ttsManager.speak(message)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -32,16 +64,38 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        ttsManager = TtsManager(this) { speaking, paused ->
+            viewModel.onSpeechStateChanged(speaking, paused)
+        }
+        speechManager = SpeechCommandManager(this, this)
+
         applyWindowInsets()
         setupActionListeners()
         observeUiState()
+
+        if (savedInstanceState == null) {
+            ttsManager.speak(getString(R.string.home_welcome_message))
+        }
+    }
+
+    override fun onStop() {
+        pendingVoiceStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        speechManager.stopListening()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        pendingVoiceStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        speechManager.destroy()
+        ttsManager.shutdown()
+        super.onDestroy()
     }
 
     private fun applyWindowInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootHome) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.scrollContent.updatePadding(
-                top = systemBars.top + resources.getDimensionPixelSize(com.accessai.app.R.dimen.screen_padding),
+                top = systemBars.top + resources.getDimensionPixelSize(R.dimen.screen_padding),
             )
             binding.voiceBarContainer.updatePadding(
                 bottom = systemBars.bottom + 16,
@@ -52,28 +106,52 @@ class HomeActivity : AppCompatActivity() {
 
     private fun setupActionListeners() {
         binding.btnDescribeSurroundings.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.DESCRIBE_SURROUNDINGS)
+            openCameraMode(CameraMode.DESCRIBE_SURROUNDINGS, HomeAction.DESCRIBE_SURROUNDINGS)
         }
         binding.btnReadText.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.READ_TEXT)
+            openCameraMode(CameraMode.READ_TEXT, HomeAction.READ_TEXT)
         }
         binding.btnIdentifyObjects.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.IDENTIFY_OBJECTS)
+            openCameraMode(CameraMode.IDENTIFY_OBJECTS, HomeAction.IDENTIFY_OBJECTS)
         }
         binding.btnAskQuestion.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.ASK_QUESTION)
+            openCameraMode(CameraMode.ASK_QUESTION, HomeAction.ASK_QUESTION)
         }
         binding.btnHistory.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.HISTORY)
+            selectAndSpeak(HomeAction.HISTORY)
         }
         binding.btnSettings.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.SETTINGS)
+            selectAndSpeak(HomeAction.SETTINGS)
         }
         binding.btnHelp.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.HELP)
+            selectAndSpeak(HomeAction.HELP)
+        }
+
+        binding.btnRepeat.setOnClickListener {
+            if (ttsManager.hasLastMessage()) {
+                ttsManager.repeat()
+            } else {
+                ttsManager.speak(binding.tvStatusMessage.text.toString())
+            }
+        }
+        binding.btnPauseResume.setOnClickListener {
+            if (ttsManager.isPausedNow()) {
+                ttsManager.resume()
+            } else {
+                ttsManager.pause()
+            }
+        }
+        binding.btnStopSpeech.setOnClickListener {
+            ttsManager.stop()
+            speechManager.stopListening()
+            viewModel.showCustomStatus(getString(R.string.voice_stopped))
         }
         binding.btnVoiceCommand.setOnClickListener {
-            viewModel.onActionSelected(HomeAction.VOICE_COMMAND)
+            if (viewModel.uiState.value.isListening) {
+                speechManager.stopListening()
+            } else {
+                requestMicAndListen()
+            }
         }
     }
 
@@ -81,23 +159,118 @@ class HomeActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
-                    val message = getString(state.statusMessageRes)
+                    val message = state.customStatusText ?: getString(state.statusMessageRes)
                     binding.tvStatusMessage.text = message
+
+                    binding.btnVoiceCommand.text = if (state.isListening) {
+                        getString(R.string.action_listening)
+                    } else {
+                        getString(R.string.action_voice_command)
+                    }
+                    binding.btnPauseResume.text = if (state.isPaused) {
+                        getString(R.string.action_resume)
+                    } else {
+                        getString(R.string.action_pause)
+                    }
+                    binding.btnPauseResume.contentDescription = binding.btnPauseResume.text
 
                     if (state.announcementCounter > lastAnnouncementCounter) {
                         lastAnnouncementCounter = state.announcementCounter
-                        announceAccessibleStatus(message)
+                        showAccessibleSnackbar(message)
                     }
                 }
             }
         }
     }
 
-    private fun announceAccessibleStatus(message: String) {
-        // tvStatusMessage has android:accessibilityLiveRegion="polite", so updating its text
-        // announces the status to TalkBack without stealing focus from the tapped control.
+    private fun openCameraMode(mode: CameraMode, action: HomeAction) {
+        viewModel.onActionSelected(action)
+        ttsManager.stop()
+        startActivity(CameraActivity.createIntent(this, mode))
+    }
+
+    private fun selectAndSpeak(action: HomeAction) {
+        viewModel.onActionSelected(action)
+        ttsManager.speak(getString(action.statusMessageRes))
+    }
+
+    private fun showAccessibleSnackbar(message: String) {
         Snackbar.make(binding.rootHome, message, Snackbar.LENGTH_LONG)
             .setAnchorView(binding.voiceBarContainer)
             .show()
+    }
+
+    private fun requestMicAndListen() {
+        val granted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            beginPushToTalk()
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    private fun beginPushToTalk() {
+        // Stop TTS and wait briefly after the cue tone so the microphone never hears itself.
+        ttsManager.stop()
+        audioCueHelper.playListeningStart()
+        viewModel.showCustomStatus(getString(R.string.voice_listening_status))
+
+        pendingVoiceStartRunnable?.let { mainHandler.removeCallbacks(it) }
+        val runnable = Runnable {
+            speechManager.startListening()
+        }
+        pendingVoiceStartRunnable = runnable
+        mainHandler.postDelayed(runnable, 200L)
+    }
+
+    override fun onListeningStarted() {
+        viewModel.onListeningChanged(true)
+    }
+
+    override fun onListeningEnded() {
+        viewModel.onListeningChanged(false)
+    }
+
+    override fun onListeningError(userMessage: String) {
+        viewModel.showCustomStatus(userMessage)
+        audioCueHelper.playError()
+        ttsManager.speak(userMessage)
+    }
+
+    override fun onCommandRecognized(command: VoiceCommand, rawText: String) {
+        when (command) {
+            VoiceCommand.DESCRIBE_SURROUNDINGS ->
+                openCameraMode(CameraMode.DESCRIBE_SURROUNDINGS, HomeAction.DESCRIBE_SURROUNDINGS)
+            VoiceCommand.READ_TEXT ->
+                openCameraMode(CameraMode.READ_TEXT, HomeAction.READ_TEXT)
+            VoiceCommand.IDENTIFY_OBJECTS ->
+                openCameraMode(CameraMode.IDENTIFY_OBJECTS, HomeAction.IDENTIFY_OBJECTS)
+            VoiceCommand.ASK_QUESTION ->
+                openCameraMode(CameraMode.ASK_QUESTION, HomeAction.ASK_QUESTION)
+            VoiceCommand.REPEAT -> ttsManager.repeat()
+            VoiceCommand.STOP -> {
+                ttsManager.stop()
+                viewModel.showCustomStatus(getString(R.string.voice_stopped))
+            }
+            VoiceCommand.HELP -> selectAndSpeak(HomeAction.HELP)
+            VoiceCommand.CAPTURE -> {
+                val msg = getString(R.string.voice_capture_on_home)
+                viewModel.showCustomStatus(msg)
+                ttsManager.speak(msg)
+            }
+            VoiceCommand.GO_BACK -> {
+                val msg = getString(R.string.voice_already_home)
+                viewModel.showCustomStatus(msg)
+                ttsManager.speak(msg)
+            }
+            VoiceCommand.UNKNOWN -> {
+                val msg = getString(R.string.voice_unknown_command, rawText)
+                viewModel.showCustomStatus(msg)
+                ttsManager.speak(msg)
+            }
+        }
     }
 }
