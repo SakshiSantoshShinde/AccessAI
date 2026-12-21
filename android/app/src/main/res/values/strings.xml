@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AccessAI</string>
+    <string name="home_subtitle">Universal Visual Assistance</string>
+    <string name="home_welcome_message">Welcome to AccessAI. Choose an action below. Voice commands will be enabled in Phase 2.</string>
+    <string name="phase_badge">Phase 1 • Setup &amp; Home</string>
+
+    <!-- Main actions -->
+    <string name="action_describe_surroundings">Describe Surroundings</string>
+    <string name="desc_describe_surroundings">Capture and hear a description of your surroundings. Planned for Phase 2 and Phase 4.</string>
+
+    <string name="action_read_text">Read Text</string>
+    <string name="desc_read_text">Scan printed documents, books, signs, or labels using on-device OCR. Planned for Phase 5.</string>
+
+    <string name="action_identify_objects">Identify Objects</string>
+    <string name="desc_identify_objects">Identify everyday objects and their positions. Planned for Phase 4.</string>
+
+    <string name="action_ask_question">Ask a Question</string>
+    <string name="desc_ask_question">Ask follow-up questions about a captured image. Planned for Phase 5.</string>
+
+    <string name="action_history">History</string>
+    <string name="desc_history">View or delete saved text descriptions. Planned for Phase 6.</string>
+
+    <string name="action_settings">Settings</string>
+    <string name="desc_settings">Adjust language, speech rate, contrast, and text size. Planned for Phase 6.</string>
+
+    <string name="action_help">Help</string>
+    <string name="desc_help">Learn available voice commands and accessibility tips. Full guide planned for Phase 2 and Phase 6.</string>
+
+    <string name="action_voice_command">Tap to Speak</string>
+    <string name="desc_voice_command">Push-to-talk voice command button. Voice recognition will be enabled in Phase 2.</string>
+
+    <!-- Responsible AI notice -->
+    <string name="notice_title">Assistive Tool Notice</string>
+    <string name="notice_body">AccessAI provides AI-generated descriptions to assist with visual information. It is not a replacement for a white cane, guide dog, or professional mobility assistance. Descriptions may occasionally be incomplete or inaccurate.</string>
+
+    <!-- Honest Phase 1 status feedback -->
+    <string name="status_describe_pending">Describe Surroundings is not active yet. Camera capture arrives in Phase 2 and real AI descriptions arrive in Phase 4.</string>
+    <string name="status_read_text_pending">Read Text is not active yet. On-device ML Kit OCR (English, Hindi, Marathi) arrives in Phase 5.</string>
+    <string name="status_objects_pending">Identify Objects is not active yet. Real Vision-Language Model object identification arrives in Phase 4.</string>
+    <string name="status_question_pending">Ask a Question is not active yet. Contextual Visual Q&amp;A arrives in Phase 5.</string>
+    <string name="status_history_pending">History is not active yet. Local Room database storage with delete controls arrives in Phase 6.</string>
+    <string name="status_settings_pending">Settings is not active yet. DataStore preferences for language, speech rate, and contrast arrive in Phase 6.</string>
+    <string name="status_help_preview">Phase 1 is complete. Planned voice commands: Describe surroundings, Capture, Read text, Identify objects, Ask a question, Repeat, Stop, Help, and Go back.</string>
+    <string name="status_voice_pending">Voice commands are not active yet. Android SpeechRecognizer and TextToSpeech will be integrated in Phase 2.</string>
+</resources>

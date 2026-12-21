@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- High-contrast dark palette -->
+    <color name="access_bg">#020617</color>
+    <color name="access_surface">#0F172A</color>
+    <color name="access_surface_border">#CBD5E1</color>
+    <color name="access_text_primary">#F8FAFC</color>
+    <color name="access_text_secondary">#CBD5E1</color>
+
+    <color name="access_primary">#FACC15</color>
+    <color name="access_on_primary">#020617</color>
+    <color name="access_primary_dark">#EAB308</color>
+
+    <color name="access_secondary">#2DD4BF</color>
+    <color name="access_on_secondary">#020617</color>
+
+    <color name="access_accent">#FB923C</color>
+    <color name="access_on_accent">#020617</color>
+
+    <color name="access_banner_bg">#1E293B</color>
+    <color name="access_banner_text">#F8FAFC</color>
+    <color name="access_notice_bg">#422006</color>
+    <color name="access_notice_border">#FACC15</color>
+    <color name="access_notice_text">#FEF9C3</color>
+</resources>

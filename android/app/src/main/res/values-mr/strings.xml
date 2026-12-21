@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AccessAI</string>
+    <string name="home_subtitle">सार्वत्रिक दृश्य सहाय्य</string>
+    <string name="home_welcome_message">AccessAI मध्ये आपले स्वागत आहे. खालील पर्याय निवडा. व्हॉइस कमांड फेज 2 मध्ये जोडले जातील.</string>
+    <string name="phase_badge">फेज 1 • सेटअप आणि होम</string>
+
+    <string name="action_describe_surroundings">परिसराचे वर्णन करा</string>
+    <string name="desc_describe_surroundings">सभोवतालच्या दृश्याचे वर्णन ऐकण्यासाठी. फेज 2 आणि फेज 4 मध्ये उपलब्ध होईल.</string>
+
+    <string name="action_read_text">मजकूर वाचा</string>
+    <string name="desc_read_text">कागदपत्रे, पुस्तके, पाट्या आणि लेबल वाचा. फेज 5 मध्ये उपलब्ध होईल.</string>
+
+    <string name="action_identify_objects">वस्तू ओळखा</string>
+    <string name="desc_identify_objects">रोजच्या वस्तू आणि त्यांची जागा ओळखा. फेज 4 मध्ये उपलब्ध होईल.</string>
+
+    <string name="action_ask_question">प्रश्न विचारा</string>
+    <string name="desc_ask_question">काढलेल्या फोटोबद्दल प्रश्न विचारा. फेज 5 मध्ये उपलब्ध होईल.</string>
+
+    <string name="action_history">इतिहास</string>
+    <string name="desc_history">जतन केलेली वर्णने पहा किंवा हटवा. फेज 6 मध्ये उपलब्ध होईल.</string>
+
+    <string name="action_settings">सेटिंग्ज</string>
+    <string name="desc_settings">भाषा, बोलण्याचा वेग आणि कॉन्ट्रास्ट बदला. फेज 6 मध्ये उपलब्ध होईल.</string>
+
+    <string name="action_help">मदत</string>
+    <string name="desc_help">व्हॉइस कमांड आणि सुलभता सूचना पहा.</string>
+
+    <string name="action_voice_command">बोलण्यासाठी टॅप करा</string>
+    <string name="desc_voice_command">व्हॉइस कमांड बटण. फेज 2 मध्ये सुरू होईल.</string>
+
+    <string name="notice_title">सहाय्य सूचना</string>
+    <string name="notice_body">AccessAI फक्त मदतीसाठी AI वर्णने देते. हे पांढऱ्या काठीचा, गाईड डॉगचा किंवा तज्ज्ञ मदतीचा पर्याय नाही.</string>
+
+    <string name="status_describe_pending">परिसराचे वर्णन अद्याप सुरू नाही. कॅमेरा फेज 2 मध्ये आणि AI वर्णन फेज 4 मध्ये जोडले जाईल.</string>
+    <string name="status_read_text_pending">मजकूर वाचा अद्याप सुरू नाही. ML Kit OCR फेज 5 मध्ये जोडले जाईल.</string>
+    <string name="status_objects_pending">वस्तू ओळख अद्याप सुरू नाही. AI मॉडेल फेज 4 मध्ये जोडले जाईल.</string>
+    <string name="status_question_pending">प्रश्न विचारा अद्याप सुरू नाही. ही सुविधा फेज 5 मध्ये जोडली जाईल.</string>
+    <string name="status_history_pending">इतिहास अद्याप सुरू नाही. Room डेटाबेस फेज 6 मध्ये जोडला जाईल.</string>
+    <string name="status_settings_pending">सेटिंग्ज अद्याप सुरू नाहीत. DataStore प्राधान्ये फेज 6 मध्ये जोडली जातील.</string>
+    <string name="status_help_preview">फेज 1 पूर्ण झाले आहे. नियोजित व्हॉइस कमांड: परिसराचे वर्णन, कॅप्चर, मजकूर वाचा, वस्तू ओळखा, प्रश्न विचारा, पुन्हा सांगा, थांबा आणि मदत.</string>
+    <string name="status_voice_pending">व्हॉइस कमांड अद्याप सुरू नाहीत. SpeechRecognizer आणि TextToSpeech फेज 2 मध्ये जोडले जातील.</string>
+</resources>

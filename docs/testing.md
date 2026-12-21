@@ -1,0 +1,27 @@
+# AccessAI Testing Log
+
+Actual verification results are recorded phase by phase. No unverified metrics or placeholder accuracy percentages are listed.
+
+## Phase 1 — Project Setup & Accessible Home Screen
+
+| Check | Method | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| Backend Python syntax | `python -m py_compile` on all Phase 1 files | Exit code 0, no syntax errors | Passed (`PY_COMPILE_EXIT=0`) |
+| Backend `/api/health` runtime test | `pytest` in `backend/.venv` | HTTP 200 JSON without secrets | Pending local `.venv` install |
+| Android unit tests | `.\gradlew.bat testDebugUnitTest` | `HomeViewModelTest` passes | Passed (`BUILD SUCCESSFUL`) |
+| Android debug APK build | `.\gradlew.bat assembleDebug` | Builds `app-debug.apk` without errors | Passed (`BUILD SUCCESSFUL`, 44 tasks) |
+| Home screen touch targets | XML dimensions (`minHeight` 60dp–84dp) | All buttons >= 48dp height | Verified in XML (device check pending) |
+| Home screen TalkBack & navigation | Physical Android device + TalkBack | Logical focus order, clear labels, spoken status feedback | Pending user device test |
+| Hindi & Marathi string resources | Device locale switch | Labels display correctly in `en`, `hi`, `mr` | Pending user device test |
+
+## Upcoming Test Matrix (Phases 2–7)
+
+- CameraX capture & gallery picking (good light, low light, blurry images)
+- Push-to-talk `SpeechRecognizer` commands & TTS audio-focus conflict handling
+- Real indoor/outdoor scene descriptions & spatial positions
+- Multi-object scenes, food/products, charts/diagrams
+- Printed English, Hindi, and Marathi OCR accuracy (books, notices, labels)
+- Follow-up VQA context retention
+- Internet disconnection, backend cold-start, HTTP `429` quota errors
+- Camera & microphone permission denial
+- Eyes-closed TalkBack full-app audit
