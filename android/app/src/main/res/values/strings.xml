@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
     <string name="home_welcome_message">Welcome to AccessAI. What would you like me to do? Tap a button or tap Speak and say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
-    <string name="phase_badge">Phase 6 • Accessibility &amp; History</string>
+    <string name="phase_badge">v1.0 • SDG 10 Visual Assistant</string>
 
     <!-- Main actions -->
     <string name="action_describe_surroundings">Describe Surroundings</string>

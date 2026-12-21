@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वभौमिक दृश्य सहायता</string>
     <string name="home_welcome_message">AccessAI में आपका स्वागत है। आप क्या करना चाहते हैं? कोई बटन दबाएं या बोलें बटन दबाकर कमांड दें।</string>
-    <string name="phase_badge">फेज 6 • एक्सेसिबिलिटी और इतिहास</string>
+    <string name="phase_badge">v1.0 • SDG 10 दृश्य सहायक</string>
 
     <string name="action_describe_surroundings">आसपास का वर्णन करें</string>
     <string name="desc_describe_surroundings">कैमरा खोलकर तस्वीर लें। AI विवरण फेज 4 में जुड़ेगा।</string>

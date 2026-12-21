@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     app_name: str = "AccessAI Backend"
     app_env: str = "development"
-    app_version: str = "0.1.0"
+    app_version: str = "1.0.0"
 
     # AI provider configuration (wired in Phase 4)
     ai_provider: str = "gemini"

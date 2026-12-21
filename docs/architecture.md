@@ -1,40 +1,49 @@
 # AccessAI Architecture
 
-## High-Level Design
+## 1. High-Level Hybrid Architecture
 
-AccessAI follows a **hybrid edge + cloud architecture**:
+AccessAI separates **edge accessibility & offline processing** (Android) from **AI inference & secret management** (FastAPI):
 
 ```text
-User (Voice / Touch / TalkBack)
+Visually Impaired User (Voice / Touch / TalkBack)
         │
         ▼
-Android App (Kotlin + XML + MVVM)
-  ├── UI Layer (Activities, XML layouts, ViewBinding, Material 3)
-  ├── ViewModel Layer (UI state via StateFlow)
-  ├── Voice Layer (Phase 2: SpeechRecognizer + TextToSpeech)
-  ├── Camera Layer (Phase 2: CameraX + Photo Picker + resize/EXIF)
-  ├── OCR Layer (Phase 5: ML Kit Text Recognition v2 — on-device Latin + Devanagari)
-  ├── Local Data (Phase 6: DataStore preferences + Room history)
-  └── Remote Data (Phase 3: Retrofit + OkHttp over HTTPS)
+Android App (Kotlin + XML + ViewBinding + MVVM)
+  ├── UI Screens
+  │     ├── HomeActivity      (7 accessible actions, Repeat/Pause/Stop, Push-to-Talk)
+  │     ├── CameraActivity    (CameraX capture, Photo Picker, spoken cues, VLM routing)
+  │     ├── OcrActivity       (Offline ML Kit Latin+Devanagari, AI summarize, cloud fallback)
+  │     ├── VqaActivity       (Persistent image + 6-turn follow-up Q&A via voice or text)
+  │     ├── HistoryActivity   (Room text-only history: Read Aloud, delete, Clear All)
+  │     └── SettingsActivity  (DataStore: en/hi/mr, speech rate, contrast, large text, URL)
+  ├── Voice Layer             (SpeechCommandManager, VoiceCommandParser, TtsManager, AudioCueHelper)
+  ├── Image Layer             (ImageProcessor: EXIF rotation, <= 1024px, JPEG 80% temp cache)
+  ├── OCR Layer               (MlKitOcrManager: on-device Latin + Devanagari script selection)
+  └── Data Layer              (VisionRepository + Retrofit/OkHttp, SettingsDataStore, Room)
         │
+        │  HTTPS REST + Multipart JPEG (never stores API keys in APK)
         ▼
-FastAPI Backend (Python)
-  ├── Validation & Image Preprocessing (Pillow: MIME check, EXIF fix, resize)
-  ├── Modular AI Service Layer (VisionProvider interface)
-  │     ├── Primary: Google Gemini API (Flash-Lite / Flash)
-  │     └── Optional Fallback: OpenRouter (:free VLMs)
-  └── Environment-based secret management (.env, never committed)
+FastAPI Backend (Python 3.13)
+  ├── Validation & Preprocessing  (image_service.py: Pillow verify, EXIF transpose, in-memory JPEG)
+  ├── Safety & Language Prompts   (prompts.py: concise TTS rules, en/hi/mr, honest uncertainty)
+  └── Modular AI Layer            (VisionProvider interface)
+        ├── Primary:  GeminiVisionProvider (google-genai SDK)
+        └── Fallback: OpenRouterVisionProvider (httpx, OpenAI-compatible :free VLMs)
 ```
 
-## Key Architectural Decisions (Viva Reference)
+## 2. Key Architectural Decisions (Viva Reference)
 
 1. **Why XML + MVVM instead of Jetpack Compose?**
-   XML layouts are straightforward, widely taught, and easy to inspect in Android Studio. MVVM separates UI state (`HomeUiState` via `StateFlow`) from Android Activity lifecycle logic, keeping screens testable and maintainable.
-2. **Why a separate FastAPI backend instead of calling the AI API directly from Android?**
-   Embedding cloud API keys inside an Android APK exposes them to decompilation. Routing requests through FastAPI keeps secrets server-side, validates/resizes images before spending tokens, and lets us switch AI providers without updating the APK.
+   XML layouts with ViewBinding are straightforward to inspect and maintain, while MVVM (`StateFlow` + `ViewModel`) decouples business/UI state from Android lifecycle events and enables fast JVM unit tests.
+2. **Why a separate FastAPI backend instead of calling Gemini directly from Android?**
+   Shipping an API key inside an Android APK exposes it to reverse engineering. FastAPI keeps all secrets inside server environment variables, validates and resizes images before spending tokens, and lets us switch AI providers without updating the APK.
 3. **Why Hybrid On-Device OCR + Cloud VLM?**
-   Google ML Kit Text Recognition v2 works offline, handles Latin (English) and Devanagari (Hindi/Marathi) scripts, and extracts printed text verbatim with lower hallucination risk than a VLM. Cloud VLMs handle scene understanding, spatial relationships, charts, and multi-turn visual Q&A.
+   Google ML Kit Text Recognition v2 runs offline, supports both Latin (English) and Devanagari (Hindi/Marathi) scripts, and reads printed text verbatim with lower hallucination risk. Cloud VLMs handle open-ended scene understanding, spatial relationships, charts, and multi-turn visual Q&A.
 4. **Why no custom model training?**
-   Pretrained Vision-Language Models and ML Kit OCR provide stronger general-purpose visual understanding than a custom model trained on a small student dataset.
-5. **Privacy by design:**
-   Uploaded images are processed temporarily in memory on the backend and are not saved persistently by default. Local Room history (Phase 6) stores text outputs only—never original images by default.
+   Pretrained Vision-Language Models + ML Kit v2 outperform small custom-trained models for a universal assistant and keep the project focused on reliable accessibility engineering.
+5. **Why stateless VQA (`history` JSON sent per request)?**
+   Render's free tier has an ephemeral filesystem and spins down after inactivity. Sending the last 6 Q&A turns from Android keeps the backend 100% stateless and scalable.
+6. **Privacy & Responsible AI by design:**
+   - Uploaded images exist only in memory during the backend request and are never written to disk.
+   - Room history stores text outputs only—never original camera photos by default.
+   - Prompts explicitly instruct the VLM to state uncertainty rather than guess unreadable text, medicine dosages, or traffic hazards.

@@ -16,5 +16,5 @@ async def health_check(settings: Settings = Depends(get_settings)) -> HealthResp
         environment=settings.app_env,
         ai_provider=settings.ai_provider,
         ai_configured=settings.ai_configured,
-        phase="phase-4-ai-integration",
+        phase="phase-7-production-ready",
     )
