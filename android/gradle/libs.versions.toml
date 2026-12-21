@@ -11,6 +11,9 @@ exifinterface = "1.4.2"
 retrofit = "2.11.0"
 okhttp = "4.12.0"
 coroutines = "1.9.0"
+mlkitOcrLatin = "19.0.1"
+mlkitOcrDevanagari = "16.0.0"
+recyclerview = "1.4.0"
 junit = "4.13.2"
 
 [libraries]
@@ -31,6 +34,9 @@ squareup-retrofit-gson = { group = "com.squareup.retrofit2", name = "converter-g
 squareup-okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 squareup-okhttp-logging = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "okhttp" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+mlkit-text-recognition = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition", version.ref = "mlkitOcrLatin" }
+mlkit-text-recognition-devanagari = { group = "com.google.android.gms", name = "play-services-mlkit-text-recognition-devanagari", version.ref = "mlkitOcrDevanagari" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 [plugins]

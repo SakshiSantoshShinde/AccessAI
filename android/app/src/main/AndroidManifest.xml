@@ -44,11 +44,27 @@
             </intent-filter>
         </activity>
 
+        <!-- Hint Google Play Services to pre-fetch Latin & Devanagari OCR models -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr,ocr_devanagari" />
+
         <activity
             android:name=".ui.camera.CameraActivity"
             android:exported="false"
             android:parentActivityName=".ui.home.HomeActivity"
             android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.ocr.OcrActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.HomeActivity" />
+
+        <activity
+            android:name=".ui.vqa.VqaActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.home.HomeActivity"
+            android:windowSoftInputMode="adjustResize" />
 
     </application>
 

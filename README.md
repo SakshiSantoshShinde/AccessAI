@@ -8,14 +8,14 @@ Developed as a B.Tech IT capstone project for **Lenovo Bharat Cares**, aligned w
 
 ## Project Status
 
-- **Current Phase:** Phase 4 – Real AI Integration (MVP Pipeline Complete)
+- **Current Phase:** Phase 5 – On-Device ML Kit OCR & Contextual Visual Q&A Complete
 - **Completed:**
   - Phase 1: Project structure, FastAPI backend skeleton, Android MVVM skeleton, accessible Home Screen (English/Hindi/Marathi).
   - Phase 2: `TtsManager`, `SpeechCommandManager` + `VoiceCommandParser` (English/Hindi/Marathi), `AudioCueHelper`, `ImageProcessor` (EXIF fix, <= 1024px resize), accessible `CameraActivity`.
   - Phase 3: Full FastAPI REST endpoints, Pillow in-memory validation/preprocessing, Android Retrofit/OkHttp + `VisionRepository`, network security config.
-  - Phase 4: Modular `VisionProvider` interface, accessibility-first safety-aware prompts (`en`/`hi`/`mr`), real **Google Gemini API** provider (`google-genai` SDK), optional **OpenRouter** fallback provider, `latency_ms` tracking, automatic capture-to-AI-to-TTS MVP loop in `CameraActivity`.
+  - Phase 4: Modular `VisionProvider` interface, accessibility-first safety-aware prompts (`en`/`hi`/`mr`), real **Google Gemini API** provider (`google-genai` SDK), optional **OpenRouter** fallback provider, `latency_ms` tracking, automatic capture-to-AI-to-TTS MVP loop.
+  - Phase 5: On-device **Google ML Kit Text Recognition v2** (`Latin` + `Devanagari` offline), `OcrActivity` (Auto/English/Hindi-Marathi script modes, TTS playback, AI summarization, optional cloud OCR fallback), and `VqaActivity` (contextual multi-turn voice/text follow-up Q&A with 6-turn history).
 - **Upcoming:**
-  - Phase 5: On-device ML Kit OCR (Latin + Devanagari) & contextual multi-turn Visual Q&A
   - Phase 6: Accessibility settings (DataStore), history (Room), full TalkBack polish
   - Phase 7: Testing, Render deployment, APK build, and final documentation
 

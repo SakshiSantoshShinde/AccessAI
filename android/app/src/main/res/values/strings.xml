@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
     <string name="home_welcome_message">Welcome to AccessAI. What would you like me to do? Tap a button or tap Speak and say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
-    <string name="phase_badge">Phase 4 • Real AI Integration (MVP)</string>
+    <string name="phase_badge">Phase 5 • OCR &amp; Visual Q&amp;A</string>
 
     <!-- Main actions -->
     <string name="action_describe_surroundings">Describe Surroundings</string>
@@ -56,6 +56,47 @@
     <string name="camera_uploading">Image captured. Analyzing the image. Please wait.</string>
     <string name="camera_upload_success">%1$s</string>
     <string name="camera_upload_error">Could not complete analysis: %1$s</string>
+    <string name="action_ask_followup">Ask Follow-up Questions</string>
+    <string name="desc_ask_followup">Open Visual Question Answering for this captured image.</string>
+
+    <!-- Phase 5: OCR Screen -->
+    <string name="ocr_screen_title">Smart Text Reader</string>
+    <string name="ocr_source_on_device">On-Device OCR (Offline ML Kit)</string>
+    <string name="ocr_source_cloud">Cloud VLM OCR Fallback</string>
+    <string name="ocr_scanning">Scanning image for text on device…</string>
+    <string name="ocr_script_auto">Auto</string>
+    <string name="ocr_script_english">English</string>
+    <string name="ocr_script_devanagari">Hindi / Marathi</string>
+    <string name="ocr_extracted_heading">Extracted Text</string>
+    <string name="ocr_summary_heading">AI Summary</string>
+    <string name="ocr_empty_placeholder">No text extracted yet.</string>
+    <string name="ocr_no_text_found">No readable printed text was detected. Try better lighting, hold steady, or use Cloud OCR Fallback below.</string>
+    <string name="ocr_ready_status">Extracted %1$d characters.</string>
+    <string name="ocr_failed">On-device OCR failed: %1$s</string>
+    <string name="ocr_missing_image">The captured image is no longer available. Please capture again.</string>
+    <string name="action_summarize_ocr">Summarize with AI</string>
+    <string name="desc_summarize_ocr">Send the extracted text to the AccessAI backend for a short spoken summary.</string>
+    <string name="action_cloud_ocr">Try Cloud OCR Fallback</string>
+    <string name="desc_cloud_ocr">Send this image to the backend Vision-Language Model for difficult text.</string>
+    <string name="ocr_too_short_to_summarize">The extracted text is already short enough to read directly.</string>
+    <string name="ocr_summarizing">Summarizing extracted text. Please wait.</string>
+    <string name="ocr_summary_ready">Summary ready.</string>
+    <string name="ocr_cloud_loading">Reading text via cloud AI fallback. Please wait.</string>
+
+    <!-- Phase 5: Visual Q&A Screen -->
+    <string name="vqa_screen_title">Visual Q&amp;A</string>
+    <string name="action_clear">Clear</string>
+    <string name="vqa_ready_prompt">Image ready. Ask a question by voice or type it below.</string>
+    <string name="vqa_ready_with_context">Image ready for follow-up questions. Tap Ask by Voice or type below.</string>
+    <string name="vqa_empty_hint">Ask anything about this photo, such as "What color is the bottle?" or "Explain this chart."</string>
+    <string name="vqa_input_hint">Ask a question about this image</string>
+    <string name="vqa_ask_voice">Ask by Voice</string>
+    <string name="vqa_send">Ask AI</string>
+    <string name="vqa_thinking">Analyzing your question. Please wait.</string>
+    <string name="vqa_answered_status">Answer ready. You can ask a follow-up question.</string>
+    <string name="vqa_listening_question">Listening for your question…</string>
+    <string name="vqa_empty_question_error">Please speak or type a question first.</string>
+    <string name="vqa_cleared">Conversation cleared. Ask a new question about this image.</string>
     <string name="gallery_cancelled">Gallery selection cancelled.</string>
     <string name="action_capture_image">Capture Image</string>
     <string name="desc_capture_image">Take a photo with the camera and prepare it for analysis.</string>

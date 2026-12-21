@@ -46,7 +46,18 @@ Actual verification results are recorded phase by phase. No unverified metrics o
 | Live Gemini VLM inference (real API key) | User adds `GEMINI_API_KEY` to `backend/.env` and tests indoor/outdoor photos | Real scene descriptions spoken via TTS | Pending user API key & live test |
 | Optional OpenRouter fallback | User sets `AI_PROVIDER=openrouter` + `OPENROUTER_API_KEY` | Switches provider with zero Android changes | Pending user API key & live test |
 
-## Upcoming Test Matrix (Phases 5–7)
+## Phase 5 — On-Device ML Kit OCR & Contextual Visual Q&A
+
+| Check | Method | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| Android unit tests (15 tests across 6 test classes incl. `MlKitOcrSelectorTest`, `VqaViewModelTest`) | `.\gradlew.bat testDebugUnitTest` | All unit tests pass | Passed (`BUILD SUCCESSFUL`) |
+| Android debug APK build (with ML Kit v2 Latin + Devanagari & RecyclerView) | `.\gradlew.bat assembleDebug` | Builds `app-debug.apk` cleanly | Passed (`BUILD SUCCESSFUL`, 46 tasks) |
+| Offline printed English OCR | Physical Android device | Extracts printed text without internet | Pending user device test |
+| Offline Hindi & Marathi Devanagari OCR | Physical Android device (books/notices) | Extracts Devanagari script accurately | Pending user device test |
+| OCR AI summarization (`/api/ocr/summarize`) | Physical device + backend with API key | Short spoken summary preserving key facts | Pending user live test |
+| Multi-turn Visual Q&A (`/api/visual/ask`) | Physical device + backend with API key | Follow-up questions retain context for same image | Pending user live test |
+
+## Upcoming Test Matrix (Phases 6–7)
 
 - CameraX capture & gallery picking (good light, low light, blurry images)
 - Push-to-talk `SpeechRecognizer` commands & TTS audio-focus conflict handling

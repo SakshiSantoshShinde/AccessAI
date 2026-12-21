@@ -10,8 +10,8 @@ android {
         applicationId = "com.accessai.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0-phase4"
+        versionCode = 5
+        versionName = "0.5.0-phase5"
 
         // Default backend URL targets the local FastAPI server from an Android Emulator.
         // For a physical phone on Wi-Fi, replace with your PC LAN IP (e.g. http://192.168.1.5:8000/)
@@ -64,6 +64,11 @@ dependencies {
     implementation(libs.squareup.okhttp)
     implementation(libs.squareup.okhttp.logging)
     implementation(libs.kotlinx.coroutines.android)
+
+    // Phase 5: On-device ML Kit OCR v2 (Latin + Devanagari) & RecyclerView for VQA
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition.devanagari)
+    implementation(libs.androidx.recyclerview)
 
     testImplementation(libs.junit)
 }

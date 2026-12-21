@@ -30,6 +30,8 @@ import com.accessai.app.R
 import com.accessai.app.data.remote.ApiResult
 import com.accessai.app.data.repository.VisionRepository
 import com.accessai.app.databinding.ActivityCameraBinding
+import com.accessai.app.ui.ocr.OcrActivity
+import com.accessai.app.ui.vqa.VqaActivity
 import com.accessai.app.util.AudioCueHelper
 import com.accessai.app.util.ImageProcessor
 import com.accessai.app.util.ProcessedImage
@@ -164,6 +166,18 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             uploadCapturedImageToBackend()
         }
 
+        binding.btnAskFollowUp.setOnClickListener {
+            val path = viewModel.uiState.value.capturedPreviewPath ?: return@setOnClickListener
+            ttsManager.stop()
+            startActivity(
+                VqaActivity.createIntent(
+                    context = this,
+                    imagePath = path,
+                    initialContext = viewModel.uiState.value.statusText,
+                ),
+            )
+        }
+
         binding.btnGallery.setOnClickListener {
             ttsManager.stop()
             galleryPickerLauncher.launch(
@@ -219,6 +233,8 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                         binding.tvCaptureMeta.visibility = View.VISIBLE
                         binding.btnUploadBackend.visibility = View.VISIBLE
                         binding.btnUploadBackend.isEnabled = !state.isProcessing
+                        binding.btnAskFollowUp.visibility = View.VISIBLE
+                        binding.btnAskFollowUp.isEnabled = !state.isProcessing
                         binding.tvCaptureMeta.text = getString(
                             R.string.camera_capture_meta,
                             state.capturedWidth,
@@ -237,6 +253,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                         binding.ivCapturedPreview.setImageDrawable(null)
                         binding.tvCaptureMeta.visibility = View.GONE
                         binding.btnUploadBackend.visibility = View.GONE
+                        binding.btnAskFollowUp.visibility = View.GONE
                         binding.btnCapture.text = getString(R.string.action_capture_image)
                         binding.btnCapture.contentDescription = getString(R.string.desc_capture_image)
                     }
@@ -375,6 +392,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private fun handleProcessedImage(result: Result<ProcessedImage>) {
         result.onSuccess { processed ->
+            val mode = viewModel.uiState.value.mode
             val confirmation = getString(R.string.camera_uploading)
             viewModel.onImagePrepared(
                 previewPath = processed.file.absolutePath,
@@ -383,8 +401,19 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 sizeBytes = processed.sizeBytes,
                 confirmationMessage = confirmation,
             )
-            // Complete the voice-first MVP loop immediately after capture/selection.
-            uploadCapturedImageToBackend()
+            when (mode) {
+                CameraMode.READ_TEXT -> {
+                    ttsManager.stop()
+                    startActivity(OcrActivity.createIntent(this, processed.file.absolutePath))
+                }
+                CameraMode.ASK_QUESTION -> {
+                    ttsManager.stop()
+                    startActivity(VqaActivity.createIntent(this, processed.file.absolutePath))
+                }
+                CameraMode.DESCRIBE_SURROUNDINGS,
+                CameraMode.IDENTIFY_OBJECTS,
+                -> uploadCapturedImageToBackend()
+            }
         }.onFailure { err ->
             val msg = getString(R.string.camera_capture_failed, err.localizedMessage ?: "unknown error")
             viewModel.onProcessingFailed(msg)

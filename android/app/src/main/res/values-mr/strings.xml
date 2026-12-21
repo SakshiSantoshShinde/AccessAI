@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वत्रिक दृश्य सहाय्य</string>
     <string name="home_welcome_message">AccessAI मध्ये आपले स्वागत आहे. आपल्याला काय करायचे आहे? बटण दाबा किंवा बोला बटणावर टॅप करून कमांड द्या.</string>
-    <string name="phase_badge">फेज 4 • AI एकत्रीकरण (MVP)</string>
+    <string name="phase_badge">फेज 5 • OCR आणि Visual Q&amp;A</string>
 
     <string name="action_describe_surroundings">परिसराचे वर्णन करा</string>
     <string name="desc_describe_surroundings">कॅमेरा उघडून फोटो काढा. AI वर्णन फेज 4 मध्ये जोडले जाईल.</string>
@@ -53,6 +53,45 @@
     <string name="camera_uploading">फोटो घेतला आहे. विश्लेषण सुरू आहे. कृपया प्रतीक्षा करा.</string>
     <string name="camera_upload_success">%1$s</string>
     <string name="camera_upload_error">विश्लेषण पूर्ण होऊ शकले नाही: %1$s</string>
+    <string name="action_ask_followup">पुढील प्रश्न विचारा</string>
+    <string name="desc_ask_followup">या फोटोबद्दल पुढील प्रश्न विचारा.</string>
+
+    <string name="ocr_screen_title">स्मार्ट मजकूर वाचक</string>
+    <string name="ocr_source_on_device">ऑन-डिव्हाइस OCR (ऑफलाइन ML Kit)</string>
+    <string name="ocr_source_cloud">क्लाउड VLM OCR पर्याय</string>
+    <string name="ocr_scanning">डिव्हाइसवर मजकूर वाचला जात आहे…</string>
+    <string name="ocr_script_auto">ऑटो</string>
+    <string name="ocr_script_english">इंग्रजी</string>
+    <string name="ocr_script_devanagari">हिंदी / मराठी</string>
+    <string name="ocr_extracted_heading">वाचलेला मजकूर</string>
+    <string name="ocr_summary_heading">AI सारांश</string>
+    <string name="ocr_empty_placeholder">अद्याप कोणताही मजकूर सापडला नाही.</string>
+    <string name="ocr_no_text_found">स्पष्ट मजकूर आढळला नाही. चांगल्या प्रकाशात प्रयत्न करा किंवा खालील क्लाउड OCR वापरा.</string>
+    <string name="ocr_ready_status">%1$d अक्षरे वाचली.</string>
+    <string name="ocr_failed">OCR त्रुटी: %1$s</string>
+    <string name="ocr_missing_image">फोटो उपलब्ध नाही. कृपया पुन्हा फोटो काढा.</string>
+    <string name="action_summarize_ocr">AI सारांश तयार करा</string>
+    <string name="desc_summarize_ocr">मजकुराचा छोटा सारांश ऐकण्यासाठी बॅकएंडवर पाठवा.</string>
+    <string name="action_cloud_ocr">क्लाउड OCR वापरून पहा</string>
+    <string name="desc_cloud_ocr">कठीण अक्षरांसाठी फोटो बॅकएंडवर पाठवा.</string>
+    <string name="ocr_too_short_to_summarize">हा मजकूर आधीच लहान आहे, तो थेट वाचता येईल.</string>
+    <string name="ocr_summarizing">मजकुराचा सारांश तयार होत आहे. कृपया प्रतीक्षा करा.</string>
+    <string name="ocr_summary_ready">सारांश तयार आहे.</string>
+    <string name="ocr_cloud_loading">क्लाउड AI द्वारे मजकूर वाचला जात आहे. कृपया प्रतीक्षा करा.</string>
+
+    <string name="vqa_screen_title">फोटोवर प्रश्नोत्तरे</string>
+    <string name="action_clear">साफ करा</string>
+    <string name="vqa_ready_prompt">फोटो तयार आहे. बोलून किंवा टाइप करून प्रश्न विचारा.</string>
+    <string name="vqa_ready_with_context">पुढील प्रश्नांसाठी फोटो तयार आहे. बोलून किंवा खाली टाइप करून विचारा.</string>
+    <string name="vqa_empty_hint">या फोटोबद्दल काहीही विचारा, जसे "बाटलीचा रंग कोणता आहे?"</string>
+    <string name="vqa_input_hint">फोटोबद्दल प्रश्न टाइप करा</string>
+    <string name="vqa_ask_voice">बोलून विचारा</string>
+    <string name="vqa_send">AI ला विचारा</string>
+    <string name="vqa_thinking">तुमच्या प्रश्नाचे विश्लेषण होत आहे. कृपया प्रतीक्षा करा.</string>
+    <string name="vqa_answered_status">उत्तर तयार आहे. तुम्ही पुढील प्रश्न विचारू शकता.</string>
+    <string name="vqa_listening_question">तुमचा प्रश्न ऐकत आहे…</string>
+    <string name="vqa_empty_question_error">कृपया प्रथम प्रश्न बोला किंवा टाइप करा.</string>
+    <string name="vqa_cleared">संभाषण साफ केले. नवीन प्रश्न विचारा.</string>
     <string name="gallery_cancelled">गॅलरी निवड रद्द केली.</string>
     <string name="action_capture_image">फोटो काढा</string>
     <string name="desc_capture_image">कॅमेऱ्याने फोटो काढा आणि विश्लेषणासाठी तयार करा.</string>
