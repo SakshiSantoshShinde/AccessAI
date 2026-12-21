@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 
 /**
  * Accessible CameraX screen supporting live capture, gallery Photo Picker,
@@ -374,13 +375,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private fun handleProcessedImage(result: Result<ProcessedImage>) {
         result.onSuccess { processed ->
-            val sizeKb = ((processed.sizeBytes + 1023L) / 1024L).coerceAtLeast(1L)
-            val confirmation = getString(
-                R.string.camera_captured_phase2_notice,
-                processed.width,
-                processed.height,
-                sizeKb,
-            )
+            val confirmation = getString(R.string.camera_uploading)
             viewModel.onImagePrepared(
                 previewPath = processed.file.absolutePath,
                 width = processed.width,
@@ -388,7 +383,8 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 sizeBytes = processed.sizeBytes,
                 confirmationMessage = confirmation,
             )
-            ttsManager.speak(confirmation)
+            // Complete the voice-first MVP loop immediately after capture/selection.
+            uploadCapturedImageToBackend()
         }.onFailure { err ->
             val msg = getString(R.string.camera_capture_failed, err.localizedMessage ?: "unknown error")
             viewModel.onProcessingFailed(msg)
@@ -406,6 +402,11 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         ttsManager.speak(message)
     }
 
+    private fun currentLanguageCode(): String {
+        val code = Locale.getDefault().language.lowercase(Locale.ROOT)
+        return if (code == "hi" || code == "mr") code else "en"
+    }
+
     private fun uploadCapturedImageToBackend() {
         val state = viewModel.uiState.value
         val path = state.capturedPreviewPath ?: return
@@ -418,27 +419,45 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         }
 
         val uploadingMsg = getString(R.string.camera_uploading)
+        val language = currentLanguageCode()
         viewModel.onProcessingStarted(uploadingMsg)
         ttsManager.speak(uploadingMsg)
 
         lifecycleScope.launch {
             val outcomeMessage = when (state.mode) {
-                CameraMode.DESCRIBE_SURROUNDINGS -> when (val res = visionRepository.describeImage(file)) {
+                CameraMode.DESCRIBE_SURROUNDINGS -> when (
+                    val res = visionRepository.describeImage(file, language)
+                ) {
                     is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.description)
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
-                CameraMode.IDENTIFY_OBJECTS -> when (val res = visionRepository.identifyObjects(file)) {
-                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.summary)
+                CameraMode.IDENTIFY_OBJECTS -> when (
+                    val res = visionRepository.identifyObjects(file, language)
+                ) {
+                    is ApiResult.Success -> {
+                        val details = res.data.objects.take(6).joinToString(separator = "; ") { obj ->
+                            "${obj.name} (${obj.approximatePosition})"
+                        }
+                        val spoken = if (details.isNotBlank()) {
+                            "${res.data.summary} Visible objects: $details."
+                        } else {
+                            res.data.summary
+                        }
+                        getString(R.string.camera_upload_success, spoken)
+                    }
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
-                CameraMode.READ_TEXT -> when (val res = visionRepository.readTextCloud(file)) {
+                CameraMode.READ_TEXT -> when (
+                    val res = visionRepository.readTextCloud(file, language)
+                ) {
                     is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.extractedText)
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
                 CameraMode.ASK_QUESTION -> when (
                     val res = visionRepository.askAboutImage(
                         imageFile = file,
-                        question = "What is visible in this image?",
+                        question = "What is clearly visible in this image? Describe the main subject and key details.",
+                        language = language,
                     )
                 ) {
                     is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.answer)

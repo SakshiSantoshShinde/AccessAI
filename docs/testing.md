@@ -36,7 +36,17 @@ Actual verification results are recorded phase by phase. No unverified metrics o
 | Android debug APK build (with Retrofit/OkHttp/Coroutines) | `.\gradlew.bat assembleDebug` | Builds `app-debug.apk` cleanly | Passed (`BUILD SUCCESSFUL`, 46 tasks) |
 | Live Android -> FastAPI multipart upload | Emulator (`10.0.2.2:8000`) or Wi-Fi phone | Server validates image and returns honest `503 AI_NOT_CONFIGURED` spoken by TTS | Pending user live test |
 
-## Upcoming Test Matrix (Phases 4–7)
+## Phase 4 — Real AI Integration (MVP Complete)
+
+| Check | Method | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| `google-genai` SDK install | `pip install "google-genai>=1.0.0"` | Installed cleanly (`3.12.0`) | Passed |
+| Full backend `pytest` suite (`test_health`, `test_visual_api`, `test_ai_providers`) | `.\.venv\Scripts\pytest.exe -v` | All 14 tests pass (including mocked provider, history passing, JSON fence stripping, `429`/`401` mapping) | Passed (`14 passed in 0.72s`) |
+| Android unit tests & debug APK build | `.\gradlew.bat testDebugUnitTest assembleDebug` | All 11 tests pass + APK built | Passed (`BUILD SUCCESSFUL in 35s`) |
+| Live Gemini VLM inference (real API key) | User adds `GEMINI_API_KEY` to `backend/.env` and tests indoor/outdoor photos | Real scene descriptions spoken via TTS | Pending user API key & live test |
+| Optional OpenRouter fallback | User sets `AI_PROVIDER=openrouter` + `OPENROUTER_API_KEY` | Switches provider with zero Android changes | Pending user API key & live test |
+
+## Upcoming Test Matrix (Phases 5–7)
 
 - CameraX capture & gallery picking (good light, low light, blurry images)
 - Push-to-talk `SpeechRecognizer` commands & TTS audio-focus conflict handling

@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वभौमिक दृश्य सहायता</string>
     <string name="home_welcome_message">AccessAI में आपका स्वागत है। आप क्या करना चाहते हैं? कोई बटन दबाएं या बोलें बटन दबाकर कमांड दें।</string>
-    <string name="phase_badge">फेज 3 • बैकएंड और API</string>
+    <string name="phase_badge">फेज 4 • AI एकीकरण (MVP)</string>
 
     <string name="action_describe_surroundings">आसपास का वर्णन करें</string>
     <string name="desc_describe_surroundings">कैमरा खोलकर तस्वीर लें। AI विवरण फेज 4 में जुड़ेगा।</string>
@@ -46,13 +46,13 @@
     <string name="camera_permission_denied">कैमरा अनुमति अस्वीकार की गई। आप सेटिंग्स से अनुमति दें या गैलरी चुनें।</string>
     <string name="camera_start_failed">कैमरा शुरू नहीं हो सका: %1$s। आप गैलरी से तस्वीर चुन सकते हैं।</string>
     <string name="camera_capture_failed">तस्वीर नहीं ली जा सकी: %1$s। फिर प्रयास करें।</string>
-    <string name="camera_captured_phase2_notice">तस्वीर विश्लेषण के लिए तैयार है (%1$d गुणा %2$d पिक्सेल, %3$d किलोबाइट)। बैकएंड अपलोड फेज 3 में और AI विवरण फेज 4 में जुड़ेगा।</string>
+    <string name="camera_captured_phase2_notice">तस्वीर ली गई। AI विश्लेषण जारी है। कृपया प्रतीक्षा करें।</string>
     <string name="camera_capture_meta">तैयार: %1$d × %2$d px • %3$d KB (अस्थायी कैश)</string>
-    <string name="action_upload_backend">बैकएंड पर भेजें</string>
-    <string name="desc_upload_backend">FastAPI बैकएंड कनेक्शन जांचने के लिए तस्वीर अपलोड करें।</string>
-    <string name="camera_uploading">तस्वीर AccessAI बैकएंड पर अपलोड हो रही है। कृपया प्रतीक्षा करें।</string>
-    <string name="camera_upload_success">बैकएंड से उत्तर प्राप्त हुआ: %1$s</string>
-    <string name="camera_upload_error">बैकएंड संदेश: %1$s</string>
+    <string name="action_upload_backend">AI से विश्लेषण करें</string>
+    <string name="desc_upload_backend">AI विश्लेषण के लिए इस तस्वीर को बैकएंड पर भेजें।</string>
+    <string name="camera_uploading">तस्वीर ली गई। विश्लेषण हो रहा है। कृपया प्रतीक्षा करें।</string>
+    <string name="camera_upload_success">%1$s</string>
+    <string name="camera_upload_error">विश्लेषण पूरा नहीं हो सका: %1$s</string>
     <string name="gallery_cancelled">गैलरी चयन रद्द किया गया।</string>
     <string name="action_capture_image">तस्वीर लें</string>
     <string name="desc_capture_image">कैमरे से फोटो लें और विश्लेषण के लिए तैयार करें।</string>

@@ -10,8 +10,8 @@ android {
         applicationId = "com.accessai.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.3.0-phase3"
+        versionCode = 4
+        versionName = "0.4.0-phase4"
 
         // Default backend URL targets the local FastAPI server from an Android Emulator.
         // For a physical phone on Wi-Fi, replace with your PC LAN IP (e.g. http://192.168.1.5:8000/)

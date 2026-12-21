@@ -1,12 +1,18 @@
+import json
+import re
+import time
+
 from app.config import Settings
 from app.schemas.ocr import OcrResponse, SummarizeResponse
 from app.schemas.visual import (
     AskResponse,
     ConversationTurn,
     DescribeResponse,
+    DetectedObject,
     ObjectsResponse,
     SupportedLanguage,
 )
+from app.services.base_provider import VisionProvider
 from app.services.image_service import PreparedImage
 
 
@@ -20,52 +26,137 @@ class AiServiceError(Exception):
         self.status_code = status_code
 
 
-class AiService:
-    """Orchestrates visual understanding, VQA, OCR fallback, and summarization.
+def build_vision_provider(settings: Settings) -> VisionProvider:
+    """Factory returning the configured VLM provider (raises honest 503 if no key is set)."""
+    provider_id = settings.ai_provider.strip().lower()
 
-    Phase 3 validates real image uploads end-to-end and explicitly returns HTTP 503
-    when no AI provider is configured yet (never returns fake AI descriptions).
-    Phase 4 plugs in GeminiVisionProvider and optional OpenRouterVisionProvider.
-    """
-
-    def __init__(self, settings: Settings):
-        self.settings = settings
-
-    def _raise_not_ready(self, feature: str) -> None:
-        if not self.settings.ai_configured:
+    if provider_id == "gemini":
+        if not settings.gemini_api_key.strip():
             raise AiServiceError(
                 detail=(
-                    f"Image validated, but AI provider '{self.settings.ai_provider}' is not "
-                    f"configured yet for {feature}. Configure API credentials in Phase 4 "
-                    "inside backend/.env."
+                    "Gemini API key is not configured yet. Add GEMINI_API_KEY in backend/.env "
+                    "and restart the server."
                 ),
                 error_code="AI_NOT_CONFIGURED",
                 status_code=503,
             )
-        raise AiServiceError(
-            detail=(
-                f"AI provider '{self.settings.ai_provider}' credentials were detected, "
-                "but provider execution is wired in Phase 4."
-            ),
-            error_code="AI_PROVIDER_PENDING_PHASE4",
-            status_code=503,
+        from app.services.gemini_provider import GeminiVisionProvider
+
+        return GeminiVisionProvider(
+            api_key=settings.gemini_api_key.strip(),
+            model_name=settings.gemini_model.strip(),
         )
+
+    if provider_id == "openrouter":
+        if not settings.openrouter_api_key.strip():
+            raise AiServiceError(
+                detail=(
+                    "OpenRouter API key is not configured yet. Add OPENROUTER_API_KEY in backend/.env "
+                    "and restart the server."
+                ),
+                error_code="AI_NOT_CONFIGURED",
+                status_code=503,
+            )
+        from app.services.openrouter_provider import OpenRouterVisionProvider
+
+        return OpenRouterVisionProvider(
+            api_key=settings.openrouter_api_key.strip(),
+            model_name=settings.openrouter_model.strip(),
+        )
+
+    raise AiServiceError(
+        detail=f"Unsupported AI_PROVIDER '{settings.ai_provider}'. Use 'gemini' or 'openrouter'.",
+        error_code="UNSUPPORTED_AI_PROVIDER",
+        status_code=500,
+    )
+
+
+def _elapsed_ms(start_perf: float) -> int:
+    return int((time.perf_counter() - start_perf) * 1000)
+
+
+def _parse_objects_payload(raw_text: str) -> tuple[str, list[DetectedObject]]:
+    """Extracts JSON object list from a VLM response, stripping optional markdown fences."""
+    cleaned = raw_text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(.*?)```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        cleaned = fence_match.group(1).strip()
+
+    try:
+        parsed = json.loads(cleaned)
+    except json.JSONDecodeError:
+        return raw_text.strip(), []
+
+    if not isinstance(parsed, dict):
+        return raw_text.strip(), []
+
+    summary = str(parsed.get("summary") or raw_text.strip()).strip()
+    raw_objects = parsed.get("objects") or []
+    objects: list[DetectedObject] = []
+    if isinstance(raw_objects, list):
+        for item in raw_objects:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name") or "").strip()
+            if not name:
+                continue
+            objects.append(
+                DetectedObject(
+                    name=name,
+                    approximate_position=str(item.get("approximate_position") or "unspecified").strip(),
+                    confidence_note=str(item.get("confidence_note") or "visible").strip(),
+                )
+            )
+    return summary, objects
+
+
+class AiService:
+    """Orchestrates visual understanding, VQA, cloud OCR fallback, and summarization."""
+
+    def __init__(self, settings: Settings, provider: VisionProvider | None = None):
+        self.settings = settings
+        self._provider = provider
+
+    def _get_provider(self) -> VisionProvider:
+        if self._provider is not None:
+            return self._provider
+        return build_vision_provider(self.settings)
 
     async def describe_scene(
         self,
         image: PreparedImage,
         language: SupportedLanguage,
     ) -> DescribeResponse:
-        self._raise_not_ready("scene description")
-        raise AssertionError("Unreachable")
+        provider = self._get_provider()
+        start = time.perf_counter()
+        result = await provider.describe_scene(image, language)
+        return DescribeResponse(
+            description=result.text,
+            language=language,
+            provider=result.provider,
+            model=result.model,
+            latency_ms=_elapsed_ms(start),
+            image_meta=image.meta,
+        )
 
     async def identify_objects(
         self,
         image: PreparedImage,
         language: SupportedLanguage,
     ) -> ObjectsResponse:
-        self._raise_not_ready("object identification")
-        raise AssertionError("Unreachable")
+        provider = self._get_provider()
+        start = time.perf_counter()
+        result = await provider.identify_objects_json(image, language)
+        summary, objects = _parse_objects_payload(result.text)
+        return ObjectsResponse(
+            summary=summary,
+            objects=objects,
+            language=language,
+            provider=result.provider,
+            model=result.model,
+            latency_ms=_elapsed_ms(start),
+            image_meta=image.meta,
+        )
 
     async def answer_question(
         self,
@@ -74,21 +165,48 @@ class AiService:
         history: list[ConversationTurn],
         language: SupportedLanguage,
     ) -> AskResponse:
-        self._raise_not_ready("visual question answering")
-        raise AssertionError("Unreachable")
+        provider = self._get_provider()
+        start = time.perf_counter()
+        result = await provider.answer_question(image, question, history, language)
+        return AskResponse(
+            question=question,
+            answer=result.text,
+            language=language,
+            provider=result.provider,
+            model=result.model,
+            latency_ms=_elapsed_ms(start),
+            image_meta=image.meta,
+        )
 
     async def read_text_cloud(
         self,
         image: PreparedImage,
         language: SupportedLanguage,
     ) -> OcrResponse:
-        self._raise_not_ready("cloud OCR fallback")
-        raise AssertionError("Unreachable")
+        provider = self._get_provider()
+        start = time.perf_counter()
+        result = await provider.read_text(image, language)
+        return OcrResponse(
+            extracted_text=result.text,
+            language=language,
+            provider=result.provider,
+            model=result.model,
+            latency_ms=_elapsed_ms(start),
+            image_meta=image.meta,
+        )
 
     async def summarize_text(
         self,
         text: str,
         language: SupportedLanguage,
     ) -> SummarizeResponse:
-        self._raise_not_ready("text summarization")
-        raise AssertionError("Unreachable")
+        provider = self._get_provider()
+        start = time.perf_counter()
+        result = await provider.summarize_text(text, language)
+        return SummarizeResponse(
+            summary=result.text,
+            language=language,
+            provider=result.provider,
+            model=result.model,
+            latency_ms=_elapsed_ms(start),
+        )

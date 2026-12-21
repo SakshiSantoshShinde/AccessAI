@@ -8,14 +8,14 @@ Developed as a B.Tech IT capstone project for **Lenovo Bharat Cares**, aligned w
 
 ## Project Status
 
-- **Current Phase:** Phase 3 – FastAPI API & Android Retrofit Connection Complete
+- **Current Phase:** Phase 4 – Real AI Integration (MVP Pipeline Complete)
 - **Completed:**
-  - Phase 1: Project structure, FastAPI backend skeleton (`/api/health`), Android MVVM skeleton, accessible Home Screen (English/Hindi/Marathi).
-  - Phase 2: `TtsManager` (welcome speech, repeat, sentence-level pause/resume, stop, audio focus), `SpeechCommandManager` + `VoiceCommandParser` (English/Hindi/Marathi), `AudioCueHelper`, `ImageProcessor` (EXIF fix, <= 1024px resize), and accessible `CameraActivity` (CameraX + Photo Picker).
-  - Phase 3: Full FastAPI REST endpoints (`/api/visual/describe`, `/api/visual/objects`, `/api/visual/ask`, `/api/ocr/read`, `/api/ocr/summarize`), Pillow in-memory validation & preprocessing, honest HTTP `503` when no AI key is configured, Android Retrofit/OkHttp + `VisionRepository`, network security config, and live upload button in `CameraActivity`.
+  - Phase 1: Project structure, FastAPI backend skeleton, Android MVVM skeleton, accessible Home Screen (English/Hindi/Marathi).
+  - Phase 2: `TtsManager`, `SpeechCommandManager` + `VoiceCommandParser` (English/Hindi/Marathi), `AudioCueHelper`, `ImageProcessor` (EXIF fix, <= 1024px resize), accessible `CameraActivity`.
+  - Phase 3: Full FastAPI REST endpoints, Pillow in-memory validation/preprocessing, Android Retrofit/OkHttp + `VisionRepository`, network security config.
+  - Phase 4: Modular `VisionProvider` interface, accessibility-first safety-aware prompts (`en`/`hi`/`mr`), real **Google Gemini API** provider (`google-genai` SDK), optional **OpenRouter** fallback provider, `latency_ms` tracking, automatic capture-to-AI-to-TTS MVP loop in `CameraActivity`.
 - **Upcoming:**
-  - Phase 4: Real Vision-Language Model integration (Gemini API + optional OpenRouter fallback)
-  - Phase 5: On-device ML Kit OCR (Latin + Devanagari) & contextual VQA
+  - Phase 5: On-device ML Kit OCR (Latin + Devanagari) & contextual multi-turn Visual Q&A
   - Phase 6: Accessibility settings (DataStore), history (Room), full TalkBack polish
   - Phase 7: Testing, Render deployment, APK build, and final documentation
 

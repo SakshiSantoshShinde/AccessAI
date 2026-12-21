@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
     <string name="home_welcome_message">Welcome to AccessAI. What would you like me to do? Tap a button or tap Speak and say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
-    <string name="phase_badge">Phase 3 • Backend &amp; API</string>
+    <string name="phase_badge">Phase 4 • Real AI Integration (MVP)</string>
 
     <!-- Main actions -->
     <string name="action_describe_surroundings">Describe Surroundings</string>
@@ -49,13 +49,13 @@
     <string name="camera_permission_denied">Camera permission was denied. You can enable it in Settings, or use the Gallery button to select a photo.</string>
     <string name="camera_start_failed">Could not start the camera: %1$s. You can still select a photo from the gallery.</string>
     <string name="camera_capture_failed">Image capture failed: %1$s. Please try again.</string>
-    <string name="camera_captured_phase2_notice">Image prepared (%1$d by %2$d pixels, %3$d kilobytes). Tap Send to Backend to verify real upload to FastAPI. Real AI analysis connects in Phase 4.</string>
+    <string name="camera_captured_phase2_notice">Image captured. Analyzing with AccessAI. Please wait.</string>
     <string name="camera_capture_meta">Prepared: %1$d × %2$d px • %3$d KB (temporary cache)</string>
-    <string name="action_upload_backend">Send to Backend</string>
-    <string name="desc_upload_backend">Upload this image to the FastAPI backend to verify real connection and validation.</string>
-    <string name="camera_uploading">Uploading image to AccessAI backend. Please wait.</string>
-    <string name="camera_upload_success">Backend processed image successfully: %1$s</string>
-    <string name="camera_upload_error">Backend response: %1$s</string>
+    <string name="action_upload_backend">Analyze with AI</string>
+    <string name="desc_upload_backend">Send this image to the AccessAI backend for AI analysis.</string>
+    <string name="camera_uploading">Image captured. Analyzing the image. Please wait.</string>
+    <string name="camera_upload_success">%1$s</string>
+    <string name="camera_upload_error">Could not complete analysis: %1$s</string>
     <string name="gallery_cancelled">Gallery selection cancelled.</string>
     <string name="action_capture_image">Capture Image</string>
     <string name="desc_capture_image">Take a photo with the camera and prepare it for analysis.</string>
