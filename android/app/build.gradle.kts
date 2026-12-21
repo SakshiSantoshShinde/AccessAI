@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -10,8 +11,8 @@ android {
         applicationId = "com.accessai.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5.0-phase5"
+        versionCode = 6
+        versionName = "0.6.0-phase6"
 
         // Default backend URL targets the local FastAPI server from an Android Emulator.
         // For a physical phone on Wi-Fi, replace with your PC LAN IP (e.g. http://192.168.1.5:8000/)
@@ -69,6 +70,12 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.text.recognition.devanagari)
     implementation(libs.androidx.recyclerview)
+
+    // Phase 6: DataStore Preferences & Room Database (KSP)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
 }

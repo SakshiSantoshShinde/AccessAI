@@ -1,5 +1,6 @@
 package com.accessai.app.data.repository
 
+import com.accessai.app.BuildConfig
 import com.accessai.app.data.remote.AccessAiApiService
 import com.accessai.app.data.remote.ApiResult
 import com.accessai.app.data.remote.AskResponseDto
@@ -25,18 +26,23 @@ import java.net.SocketTimeoutException
  * Coordinates image uploads and structured error mapping between Android UI and FastAPI.
  */
 class VisionRepository(
-    private val apiProvider: () -> AccessAiApiService = { NetworkClient.getService() },
+    private val baseUrlProvider: () -> String = { BuildConfig.DEFAULT_BACKEND_URL },
+    private val apiProvider: (() -> AccessAiApiService)? = null,
 ) {
 
+    private fun api(): AccessAiApiService {
+        return apiProvider?.invoke() ?: NetworkClient.getService(baseUrlProvider())
+    }
+
     suspend fun checkHealth(): ApiResult<HealthResponseDto> = safeCall {
-        apiProvider().healthCheck()
+        api().healthCheck()
     }
 
     suspend fun describeImage(
         imageFile: File,
         language: String = "en",
     ): ApiResult<DescribeResponseDto> = safeCall {
-        apiProvider().describeImage(
+        api().describeImage(
             image = imageFile.toImagePart(),
             language = language.toPlainPart(),
         )
@@ -46,7 +52,7 @@ class VisionRepository(
         imageFile: File,
         language: String = "en",
     ): ApiResult<ObjectsResponseDto> = safeCall {
-        apiProvider().identifyObjects(
+        api().identifyObjects(
             image = imageFile.toImagePart(),
             language = language.toPlainPart(),
         )
@@ -58,7 +64,7 @@ class VisionRepository(
         historyJson: String = "[]",
         language: String = "en",
     ): ApiResult<AskResponseDto> = safeCall {
-        apiProvider().askAboutImage(
+        api().askAboutImage(
             image = imageFile.toImagePart(),
             question = question.toPlainPart(),
             historyJson = historyJson.toPlainPart(),
@@ -70,7 +76,7 @@ class VisionRepository(
         imageFile: File,
         language: String = "en",
     ): ApiResult<OcrResponseDto> = safeCall {
-        apiProvider().readTextCloud(
+        api().readTextCloud(
             image = imageFile.toImagePart(),
             language = language.toPlainPart(),
         )
@@ -80,7 +86,7 @@ class VisionRepository(
         text: String,
         language: String = "en",
     ): ApiResult<SummarizeResponseDto> = safeCall {
-        apiProvider().summarizeText(SummarizeRequestDto(text = text, language = language))
+        api().summarizeText(SummarizeRequestDto(text = text, language = language))
     }
 
     private suspend fun <T> safeCall(block: suspend () -> Response<T>): ApiResult<T> {

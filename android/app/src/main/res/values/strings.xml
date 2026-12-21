@@ -3,7 +3,7 @@
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
     <string name="home_welcome_message">Welcome to AccessAI. What would you like me to do? Tap a button or tap Speak and say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
-    <string name="phase_badge">Phase 5 • OCR &amp; Visual Q&amp;A</string>
+    <string name="phase_badge">Phase 6 • Accessibility &amp; History</string>
 
     <!-- Main actions -->
     <string name="action_describe_surroundings">Describe Surroundings</string>
@@ -97,6 +97,42 @@
     <string name="vqa_listening_question">Listening for your question…</string>
     <string name="vqa_empty_question_error">Please speak or type a question first.</string>
     <string name="vqa_cleared">Conversation cleared. Ask a new question about this image.</string>
+
+    <!-- Phase 6: History & Settings -->
+    <string name="action_read_aloud">Read Aloud</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_clear_all">Clear All</string>
+    <string name="history_privacy_note">Only text results are saved locally in Room. Original camera photos are never saved by default.</string>
+    <string name="history_empty">No saved history yet. Descriptions, OCR text, and Q&amp;A answers appear here when enabled in Settings.</string>
+    <string name="history_entry_deleted">History entry deleted.</string>
+    <string name="history_clear_confirm_title">Clear all history?</string>
+    <string name="history_clear_confirm_body">This permanently deletes all saved text descriptions, OCR readings, and Q&amp;A entries from this device.</string>
+    <string name="history_cleared">All history cleared.</string>
+
+    <string name="settings_intro">Adjust language, speech rate, visual contrast, history, and backend server URL.</string>
+    <string name="settings_language_heading">Language</string>
+    <string name="lang_english">English</string>
+    <string name="lang_hindi">हिंदी (Hindi)</string>
+    <string name="lang_marathi">मराठी (Marathi)</string>
+    <string name="settings_speech_rate">Speech Rate</string>
+    <string name="settings_speech_rate_value">Speech Rate: %1$.1fx</string>
+    <string name="settings_test_voice">Test Spoken Voice</string>
+    <string name="settings_test_voice_sample">This is a sample of your current AccessAI voice and speech rate.</string>
+    <string name="settings_high_contrast">High-Contrast Dark Mode</string>
+    <string name="settings_large_text">Large Status &amp; Reader Text</string>
+    <string name="settings_save_history">Save Text History Locally</string>
+    <string name="settings_backend_heading">Backend Server URL</string>
+    <string name="settings_backend_hint">FastAPI server URL (emulator, Wi-Fi IP, or Render HTTPS)</string>
+    <string name="settings_save_url">Save URL</string>
+    <string name="settings_test_connection">Test Server</string>
+    <string name="settings_language_updated">Language preference updated.</string>
+    <string name="settings_tts_pack_missing">Language updated. This device does not have that TTS voice pack installed, so speech may fall back to English.</string>
+    <string name="settings_large_text_saved">Large text preference saved.</string>
+    <string name="settings_url_saved">Backend URL saved: %1$s</string>
+    <string name="settings_testing_connection">Testing connection to AccessAI backend…</string>
+    <string name="settings_connection_ok">Connected to AccessAI backend. Active provider: %1$s. AI key configured: %2$s.</string>
+    <string name="settings_privacy_title">Cloud Processing &amp; Privacy Notice</string>
+    <string name="settings_privacy_body">On-device OCR (ML Kit), Preferences (DataStore), and History (Room) work offline on your phone. Scene Description, Object Identification, Visual Q&amp;A, and Summarization send resized images or text to your configured FastAPI backend and cloud AI provider temporarily for analysis.</string>
     <string name="gallery_cancelled">Gallery selection cancelled.</string>
     <string name="action_capture_image">Capture Image</string>
     <string name="desc_capture_image">Take a photo with the camera and prepare it for analysis.</string>

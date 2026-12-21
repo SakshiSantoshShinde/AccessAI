@@ -1,0 +1,118 @@
+package com.accessai.app.ui.history
+
+import android.os.Bundle
+import android.view.View
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.accessai.app.AccessAiApp
+import com.accessai.app.R
+import com.accessai.app.databinding.ActivityHistoryBinding
+import com.accessai.app.util.AccessibilityHelper
+import com.accessai.app.voice.TtsManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
+
+/**
+ * Displays saved text-only history entries stored in Room Database.
+ * Supports reading any entry aloud, deleting individual entries, and clearing all history.
+ */
+class HistoryActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityHistoryBinding
+    private lateinit var ttsManager: TtsManager
+    private lateinit var adapter: HistoryAdapter
+
+    private val app: AccessAiApp
+        get() = application as AccessAiApp
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        binding = ActivityHistoryBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        ttsManager = TtsManager(this)
+        adapter = HistoryAdapter(
+            onReadAloud = { entry -> ttsManager.speak("${entry.title}. ${entry.content}") },
+            onDelete = { entry ->
+                lifecycleScope.launch {
+                    app.historyRepository.deleteEntry(entry.id)
+                    ttsManager.speak(getString(R.string.history_entry_deleted))
+                }
+            },
+        )
+
+        binding.rvHistory.layoutManager = LinearLayoutManager(this)
+        binding.rvHistory.adapter = adapter
+
+        applyWindowInsets()
+        setupListeners()
+        observeSettingsAndHistory()
+    }
+
+    override fun onDestroy() {
+        ttsManager.shutdown()
+        super.onDestroy()
+    }
+
+    private fun applyWindowInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootHistory) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.historyTopBar.updatePadding(top = systemBars.top + 12)
+            binding.historyAudioBar.updatePadding(bottom = systemBars.bottom + 12)
+            insets
+        }
+    }
+
+    private fun setupListeners() {
+        binding.btnHistoryBack.setOnClickListener {
+            ttsManager.stop()
+            finish()
+        }
+
+        binding.btnHistoryStopSpeech.setOnClickListener {
+            ttsManager.stop()
+        }
+
+        binding.btnClearAllHistory.setOnClickListener {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.history_clear_confirm_title)
+                .setMessage(R.string.history_clear_confirm_body)
+                .setPositiveButton(R.string.action_clear_all) { _, _ ->
+                    lifecycleScope.launch {
+                        app.historyRepository.clearAll()
+                        ttsManager.speak(getString(R.string.history_cleared))
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun observeSettingsAndHistory() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    app.settingsDataStore.settingsFlow.collect { settings ->
+                        ttsManager.setSpeechRate(settings.speechRate)
+                        ttsManager.setLanguage(AccessibilityHelper.localeForCode(settings.languageCode))
+                    }
+                }
+                launch {
+                    app.historyRepository.observeHistory().collect { entries ->
+                        adapter.submitList(entries)
+                        binding.tvHistoryEmpty.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
+                        binding.btnClearAllHistory.isEnabled = entries.isNotEmpty()
+                    }
+                }
+            }
+        }
+    }
+}

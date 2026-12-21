@@ -14,12 +14,13 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.accessai.app.AccessAiApp
 import com.accessai.app.R
 import com.accessai.app.data.remote.ApiResult
-import com.accessai.app.data.repository.VisionRepository
 import com.accessai.app.databinding.ActivityOcrBinding
 import com.accessai.app.ocr.MlKitOcrManager
 import com.accessai.app.ocr.OcrScriptMode
+import com.accessai.app.util.AccessibilityHelper
 import com.accessai.app.voice.TtsManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,7 +40,10 @@ class OcrActivity : AppCompatActivity() {
 
     private lateinit var ttsManager: TtsManager
     private val ocrManager = MlKitOcrManager()
-    private val visionRepository = VisionRepository()
+    private var activeLanguageCode = "en"
+
+    private val app: AccessAiApp
+        get() = application as AccessAiApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -58,6 +62,7 @@ class OcrActivity : AppCompatActivity() {
         loadThumbnail(imagePath)
         setupListeners()
         observeUiState()
+        observeSettings()
 
         if (savedInstanceState == null) {
             runOnDeviceOcr(OcrScriptMode.AUTO)
@@ -169,6 +174,12 @@ class OcrActivity : AppCompatActivity() {
                 } else {
                     val readyMsg = getString(R.string.ocr_ready_status, text.length)
                     viewModel.onTextExtracted(text, getString(R.string.ocr_source_on_device), readyMsg)
+                    app.historyRepository.saveIfEnabled(
+                        mode = "READ_TEXT",
+                        title = getString(R.string.ocr_screen_title),
+                        content = text,
+                        languageCode = activeLanguageCode,
+                    )
                     ttsManager.speak(text)
                 }
             }.onFailure { err ->
@@ -193,9 +204,15 @@ class OcrActivity : AppCompatActivity() {
         ttsManager.speak(loadingMsg)
 
         lifecycleScope.launch {
-            when (val res = visionRepository.summarizeText(text, currentLanguageCode())) {
+            when (val res = app.visionRepository.summarizeText(text, currentLanguageCode())) {
                 is ApiResult.Success -> {
                     viewModel.onSummaryReady(res.data.summary, getString(R.string.ocr_summary_ready))
+                    app.historyRepository.saveIfEnabled(
+                        mode = "OCR_SUMMARY",
+                        title = getString(R.string.ocr_summary_heading),
+                        content = res.data.summary,
+                        languageCode = activeLanguageCode,
+                    )
                     ttsManager.speak(res.data.summary)
                 }
                 is ApiResult.Error -> {
@@ -221,11 +238,17 @@ class OcrActivity : AppCompatActivity() {
         ttsManager.speak(loadingMsg)
 
         lifecycleScope.launch {
-            when (val res = visionRepository.readTextCloud(file, currentLanguageCode())) {
+            when (val res = app.visionRepository.readTextCloud(file, currentLanguageCode())) {
                 is ApiResult.Success -> {
                     val text = res.data.extractedText.trim()
                     val status = getString(R.string.ocr_ready_status, text.length)
                     viewModel.onTextExtracted(text, getString(R.string.ocr_source_cloud), status)
+                    app.historyRepository.saveIfEnabled(
+                        mode = "READ_TEXT_CLOUD",
+                        title = getString(R.string.ocr_screen_title),
+                        content = text,
+                        languageCode = activeLanguageCode,
+                    )
                     ttsManager.speak(text)
                 }
                 is ApiResult.Error -> {
@@ -237,9 +260,21 @@ class OcrActivity : AppCompatActivity() {
         }
     }
 
-    private fun currentLanguageCode(): String {
-        val code = Locale.getDefault().language.lowercase(Locale.ROOT)
-        return if (code == "hi" || code == "mr") code else "en"
+    private fun currentLanguageCode(): String = activeLanguageCode
+
+    private fun observeSettings() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                app.settingsDataStore.settingsFlow.collect { settings ->
+                    activeLanguageCode = settings.languageCode
+                    ttsManager.setSpeechRate(settings.speechRate)
+                    ttsManager.setLanguage(AccessibilityHelper.localeForCode(settings.languageCode))
+                    if (settings.largeTextMode) {
+                        binding.tvExtractedText.textSize = 22f
+                    }
+                }
+            }
+        }
     }
 
     companion object {

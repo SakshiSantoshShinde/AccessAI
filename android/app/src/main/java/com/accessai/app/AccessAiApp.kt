@@ -1,9 +1,46 @@
 package com.accessai.app
 
 import android.app.Application
+import com.accessai.app.data.local.AccessAiDatabase
+import com.accessai.app.data.local.SettingsDataStore
+import com.accessai.app.data.repository.HistoryRepository
+import com.accessai.app.data.repository.VisionRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
- * Application entry point for AccessAI.
- * Future phases will initialize shared singletons (DataStore, Room, Retrofit) here.
+ * Application entry point providing shared DataStore, Room History, and VisionRepository.
  */
-class AccessAiApp : Application()
+class AccessAiApp : Application() {
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    lateinit var settingsDataStore: SettingsDataStore
+        private set
+
+    lateinit var historyRepository: HistoryRepository
+        private set
+
+    lateinit var visionRepository: VisionRepository
+        private set
+
+    @Volatile
+    var currentBackendUrl: String = BuildConfig.DEFAULT_BACKEND_URL
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        settingsDataStore = SettingsDataStore(this)
+        val db = AccessAiDatabase.getInstance(this)
+        historyRepository = HistoryRepository(db.historyDao(), settingsDataStore)
+        visionRepository = VisionRepository(baseUrlProvider = { currentBackendUrl })
+
+        appScope.launch {
+            settingsDataStore.settingsFlow.collect { settings ->
+                currentBackendUrl = settings.backendBaseUrl
+            }
+        }
+    }
+}

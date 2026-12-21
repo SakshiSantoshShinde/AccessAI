@@ -26,12 +26,13 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.accessai.app.AccessAiApp
 import com.accessai.app.R
 import com.accessai.app.data.remote.ApiResult
-import com.accessai.app.data.repository.VisionRepository
 import com.accessai.app.databinding.ActivityCameraBinding
 import com.accessai.app.ui.ocr.OcrActivity
 import com.accessai.app.ui.vqa.VqaActivity
+import com.accessai.app.util.AccessibilityHelper
 import com.accessai.app.util.AudioCueHelper
 import com.accessai.app.util.ImageProcessor
 import com.accessai.app.util.ProcessedImage
@@ -59,8 +60,12 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private lateinit var ttsManager: TtsManager
     private lateinit var speechManager: SpeechCommandManager
     private val audioCueHelper = AudioCueHelper()
-    private val visionRepository = VisionRepository()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var activeLanguageCode = "en"
+    private var activeLanguageTag = "en-US"
+
+    private val app: AccessAiApp
+        get() = application as AccessAiApp
 
     private var imageCapture: ImageCapture? = null
     private var cameraProvider: ProcessCameraProvider? = null
@@ -122,6 +127,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         applyWindowInsets()
         setupListeners()
         observeUiState()
+        observeSettings()
         ensureCameraPermissionAndStart()
     }
 
@@ -431,9 +437,20 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         ttsManager.speak(message)
     }
 
-    private fun currentLanguageCode(): String {
-        val code = Locale.getDefault().language.lowercase(Locale.ROOT)
-        return if (code == "hi" || code == "mr") code else "en"
+    private fun currentLanguageCode(): String = activeLanguageCode
+
+    private fun observeSettings() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                app.settingsDataStore.settingsFlow.collect { settings ->
+                    activeLanguageCode = settings.languageCode
+                    val locale = AccessibilityHelper.localeForCode(settings.languageCode)
+                    activeLanguageTag = locale.toLanguageTag()
+                    ttsManager.setSpeechRate(settings.speechRate)
+                    ttsManager.setLanguage(locale)
+                }
+            }
+        }
     }
 
     private fun uploadCapturedImageToBackend() {
@@ -455,13 +472,21 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         lifecycleScope.launch {
             val outcomeMessage = when (state.mode) {
                 CameraMode.DESCRIBE_SURROUNDINGS -> when (
-                    val res = visionRepository.describeImage(file, language)
+                    val res = app.visionRepository.describeImage(file, language)
                 ) {
-                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.description)
+                    is ApiResult.Success -> {
+                        app.historyRepository.saveIfEnabled(
+                            mode = state.mode.name,
+                            title = getString(state.mode.titleRes),
+                            content = res.data.description,
+                            languageCode = language,
+                        )
+                        getString(R.string.camera_upload_success, res.data.description)
+                    }
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
                 CameraMode.IDENTIFY_OBJECTS -> when (
-                    val res = visionRepository.identifyObjects(file, language)
+                    val res = app.visionRepository.identifyObjects(file, language)
                 ) {
                     is ApiResult.Success -> {
                         val details = res.data.objects.take(6).joinToString(separator = "; ") { obj ->
@@ -472,24 +497,46 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                         } else {
                             res.data.summary
                         }
+                        app.historyRepository.saveIfEnabled(
+                            mode = state.mode.name,
+                            title = getString(state.mode.titleRes),
+                            content = spoken,
+                            languageCode = language,
+                        )
                         getString(R.string.camera_upload_success, spoken)
                     }
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
                 CameraMode.READ_TEXT -> when (
-                    val res = visionRepository.readTextCloud(file, language)
+                    val res = app.visionRepository.readTextCloud(file, language)
                 ) {
-                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.extractedText)
+                    is ApiResult.Success -> {
+                        app.historyRepository.saveIfEnabled(
+                            mode = state.mode.name,
+                            title = getString(state.mode.titleRes),
+                            content = res.data.extractedText,
+                            languageCode = language,
+                        )
+                        getString(R.string.camera_upload_success, res.data.extractedText)
+                    }
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
                 CameraMode.ASK_QUESTION -> when (
-                    val res = visionRepository.askAboutImage(
+                    val res = app.visionRepository.askAboutImage(
                         imageFile = file,
                         question = "What is clearly visible in this image? Describe the main subject and key details.",
                         language = language,
                     )
                 ) {
-                    is ApiResult.Success -> getString(R.string.camera_upload_success, res.data.answer)
+                    is ApiResult.Success -> {
+                        app.historyRepository.saveIfEnabled(
+                            mode = state.mode.name,
+                            title = getString(state.mode.titleRes),
+                            content = res.data.answer,
+                            languageCode = language,
+                        )
+                        getString(R.string.camera_upload_success, res.data.answer)
+                    }
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
             }
@@ -517,7 +564,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
         pendingVoiceStartRunnable?.let { mainHandler.removeCallbacks(it) }
         val runnable = Runnable {
-            speechManager.startListening()
+            speechManager.startListening(activeLanguageTag)
         }
         pendingVoiceStartRunnable = runnable
         mainHandler.postDelayed(runnable, 200L)

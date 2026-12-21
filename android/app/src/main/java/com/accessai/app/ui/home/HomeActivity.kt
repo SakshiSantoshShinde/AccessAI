@@ -1,6 +1,7 @@
 package com.accessai.app.ui.home
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
@@ -16,10 +17,14 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.accessai.app.AccessAiApp
 import com.accessai.app.R
 import com.accessai.app.databinding.ActivityHomeBinding
 import com.accessai.app.ui.camera.CameraActivity
 import com.accessai.app.ui.camera.CameraMode
+import com.accessai.app.ui.history.HistoryActivity
+import com.accessai.app.ui.settings.SettingsActivity
+import com.accessai.app.util.AccessibilityHelper
 import com.accessai.app.util.AudioCueHelper
 import com.accessai.app.voice.SpeechCommandManager
 import com.accessai.app.voice.TtsManager
@@ -44,6 +49,10 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingVoiceStartRunnable: Runnable? = null
     private var lastAnnouncementCounter = 0
+    private var activeLanguageTag = "en-US"
+
+    private val app: AccessAiApp
+        get() = application as AccessAiApp
 
     private val micPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -72,8 +81,9 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         applyWindowInsets()
         setupActionListeners()
         observeUiState()
+        observeSettings()
 
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null && !AccessibilityHelper.isTalkBackActive(this)) {
             ttsManager.speak(getString(R.string.home_welcome_message))
         }
     }
@@ -118,10 +128,12 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             openCameraMode(CameraMode.ASK_QUESTION, HomeAction.ASK_QUESTION)
         }
         binding.btnHistory.setOnClickListener {
-            selectAndSpeak(HomeAction.HISTORY)
+            ttsManager.stop()
+            startActivity(Intent(this, HistoryActivity::class.java))
         }
         binding.btnSettings.setOnClickListener {
-            selectAndSpeak(HomeAction.SETTINGS)
+            ttsManager.stop()
+            startActivity(Intent(this, SettingsActivity::class.java))
         }
         binding.btnHelp.setOnClickListener {
             selectAndSpeak(HomeAction.HELP)
@@ -220,10 +232,29 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
         pendingVoiceStartRunnable?.let { mainHandler.removeCallbacks(it) }
         val runnable = Runnable {
-            speechManager.startListening()
+            speechManager.startListening(activeLanguageTag)
         }
         pendingVoiceStartRunnable = runnable
         mainHandler.postDelayed(runnable, 200L)
+    }
+
+    private fun observeSettings() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                app.settingsDataStore.settingsFlow.collect { settings ->
+                    AccessibilityHelper.applyHighContrastMode(settings.highContrastMode)
+                    ttsManager.setSpeechRate(settings.speechRate)
+                    val locale = AccessibilityHelper.localeForCode(settings.languageCode)
+                    ttsManager.setLanguage(locale)
+                    activeLanguageTag = locale.toLanguageTag()
+
+                    val statusSize = if (settings.largeTextMode) 20f else 16f
+                    val subtitleSize = if (settings.largeTextMode) 22f else 18f
+                    binding.tvStatusMessage.textSize = statusSize
+                    binding.tvSubtitle.textSize = subtitleSize
+                }
+            }
+        }
     }
 
     override fun onListeningStarted() {

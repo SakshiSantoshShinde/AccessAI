@@ -22,10 +22,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.accessai.app.AccessAiApp
 import com.accessai.app.R
 import com.accessai.app.data.remote.ApiResult
-import com.accessai.app.data.repository.VisionRepository
 import com.accessai.app.databinding.ActivityVqaBinding
+import com.accessai.app.util.AccessibilityHelper
 import com.accessai.app.util.AudioCueHelper
 import com.accessai.app.voice.SpeechCommandManager
 import com.accessai.app.voice.TtsManager
@@ -48,9 +49,13 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private lateinit var ttsManager: TtsManager
     private lateinit var speechManager: SpeechCommandManager
     private val audioCueHelper = AudioCueHelper()
-    private val visionRepository = VisionRepository()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingVoiceRunnable: Runnable? = null
+    private var activeLanguageCode = "en"
+    private var activeLanguageTag = "en-US"
+
+    private val app: AccessAiApp
+        get() = application as AccessAiApp
 
     private val micPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -88,6 +93,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         loadThumbnail(imagePath)
         setupListeners()
         observeUiState()
+        observeSettings()
 
         if (savedInstanceState == null) {
             val initialContext = intent.getStringExtra(EXTRA_INITIAL_CONTEXT).orEmpty()
@@ -244,7 +250,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
         lifecycleScope.launch {
             when (
-                val res = visionRepository.askAboutImage(
+                val res = app.visionRepository.askAboutImage(
                     imageFile = file,
                     question = question,
                     historyJson = historyJson,
@@ -257,6 +263,12 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                         question = question,
                         answer = answer,
                         statusMessage = getString(R.string.vqa_answered_status),
+                    )
+                    app.historyRepository.saveIfEnabled(
+                        mode = "ASK_QUESTION",
+                        title = question,
+                        content = answer,
+                        languageCode = activeLanguageCode,
                     )
                     ttsManager.speak(answer)
                 }
@@ -287,7 +299,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         viewModel.setStatus(getString(R.string.vqa_listening_question))
 
         pendingVoiceRunnable?.let { mainHandler.removeCallbacks(it) }
-        val runnable = Runnable { speechManager.startListening() }
+        val runnable = Runnable { speechManager.startListening(activeLanguageTag) }
         pendingVoiceRunnable = runnable
         mainHandler.postDelayed(runnable, 200L)
     }
@@ -328,9 +340,20 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         }
     }
 
-    private fun currentLanguageCode(): String {
-        val code = Locale.getDefault().language.lowercase(Locale.ROOT)
-        return if (code == "hi" || code == "mr") code else "en"
+    private fun currentLanguageCode(): String = activeLanguageCode
+
+    private fun observeSettings() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                app.settingsDataStore.settingsFlow.collect { settings ->
+                    activeLanguageCode = settings.languageCode
+                    val locale = AccessibilityHelper.localeForCode(settings.languageCode)
+                    activeLanguageTag = locale.toLanguageTag()
+                    ttsManager.setSpeechRate(settings.speechRate)
+                    ttsManager.setLanguage(locale)
+                }
+            }
+        }
     }
 
     companion object {

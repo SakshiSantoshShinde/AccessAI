@@ -57,7 +57,18 @@ Actual verification results are recorded phase by phase. No unverified metrics o
 | OCR AI summarization (`/api/ocr/summarize`) | Physical device + backend with API key | Short spoken summary preserving key facts | Pending user live test |
 | Multi-turn Visual Q&A (`/api/visual/ask`) | Physical device + backend with API key | Follow-up questions retain context for same image | Pending user live test |
 
-## Upcoming Test Matrix (Phases 6–7)
+## Phase 6 — Accessibility Settings, Local History & TalkBack Polish
+
+| Check | Method | Expected Result | Status |
+| :--- | :--- | :--- | :--- |
+| Android unit tests (incl. `SettingsDataStoreTest`) & KSP Room codegen | `.\gradlew.bat testDebugUnitTest` | All unit tests pass, Room DAO/Database generated | Passed (`BUILD SUCCESSFUL`) |
+| Android debug APK build (with DataStore + Room + KSP) | `.\gradlew.bat assembleDebug` | Builds `app-debug.apk` cleanly | Passed (`BUILD SUCCESSFUL`, 48 tasks) |
+| Language switching (`en` / `hi` / `mr`) & TTS voice pack check | Physical Android device | App locale updates & speaks fallback warning if TTS pack missing | Pending user device test |
+| High-contrast dark mode, speech-rate slider, large text | Physical Android device | Persists across app restarts via DataStore | Pending user device test |
+| Room history save, Read Aloud, single delete, Clear All | Physical Android device | Saves text only (no images), deletes cleanly | Pending user device test |
+| Eyes-closed TalkBack navigation audit | Physical Android device + TalkBack | No startup double-speech, logical focus order on all 5 screens | Pending user device test |
+
+## Upcoming Test Matrix (Phase 7)
 
 - CameraX capture & gallery picking (good light, low light, blurry images)
 - Push-to-talk `SpeechRecognizer` commands & TTS audio-focus conflict handling
