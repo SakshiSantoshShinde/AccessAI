@@ -16,7 +16,7 @@ android {
 
         // Default backend URL points to the deployed HTTPS Render service.
         // Can also be updated anytime inside Settings -> Backend Server URL.
-        buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://accessai-backend.onrender.com/\"")
+        buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://accessai-sakshi-backend.onrender.com/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

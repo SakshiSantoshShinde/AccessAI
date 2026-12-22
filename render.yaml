@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: accessai-backend
+    name: accessai-sakshi-backend
     runtime: python
     rootDir: backend
     plan: free

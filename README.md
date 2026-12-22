@@ -68,7 +68,7 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
    .\gradlew.bat testDebugUnitTest assembleDebug
    ```
 2. Install `android/app/build/outputs/apk/debug/app-debug.apk` on your Android 8.0+ phone.
-3. In **Settings → Backend Server URL**, enter your deployed Render HTTPS URL (default: `https://accessai-backend.onrender.com/`).
+3. In **Settings → Backend Server URL**, enter your deployed Render HTTPS URL (default: `https://accessai-sakshi-backend.onrender.com/`).
 
 ---
 

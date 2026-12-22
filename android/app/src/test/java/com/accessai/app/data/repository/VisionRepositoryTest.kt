@@ -10,7 +10,7 @@ class VisionRepositoryTest {
     fun normalizeBaseUrl_addsTrailingSlashAndHandlesBlank() {
         assertEquals("https://my-accessai.onrender.com/", NetworkClient.normalizeBaseUrl("https://my-accessai.onrender.com"))
         assertEquals("https://accessai.onrender.com/", NetworkClient.normalizeBaseUrl("https://accessai.onrender.com/"))
-        assertEquals("https://accessai-backend.onrender.com/", NetworkClient.normalizeBaseUrl("   "))
+        assertEquals("https://accessai-sakshi-backend.onrender.com/", NetworkClient.normalizeBaseUrl("   "))
     }
 
     @Test

@@ -64,6 +64,16 @@ def create_app() -> FastAPI:
             content=ErrorResponse(detail=first_msg, error_code="VALIDATION_ERROR").model_dump(),
         )
 
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(_: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=500,
+            content=ErrorResponse(
+                detail=f"Unexpected backend error: {type(exc).__name__}",
+                error_code="INTERNAL_ERROR",
+            ).model_dump(),
+        )
+
     app.include_router(health_router)
     app.include_router(visual_router)
     app.include_router(ocr_router)
