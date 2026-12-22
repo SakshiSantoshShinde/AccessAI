@@ -122,7 +122,7 @@
     <string name="settings_large_text">Large Status &amp; Reader Text</string>
     <string name="settings_save_history">Save Text History Locally</string>
     <string name="settings_backend_heading">Backend Server URL</string>
-    <string name="settings_backend_hint">FastAPI server URL (emulator, Wi-Fi IP, or Render HTTPS)</string>
+    <string name="settings_backend_hint">Deployed AccessAI backend HTTPS URL</string>
     <string name="settings_save_url">Save URL</string>
     <string name="settings_test_connection">Test Server</string>
     <string name="settings_language_updated">Language preference updated.</string>

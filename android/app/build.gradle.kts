@@ -14,10 +14,9 @@ android {
         versionCode = 7
         versionName = "1.0.0"
 
-        // Default backend URL targets the local FastAPI server from an Android Emulator.
-        // For a physical phone on Wi-Fi, replace with your PC LAN IP (e.g. http://192.168.1.5:8000/)
-        // or the deployed HTTPS Render URL (Phase 7).
-        buildConfigField("String", "DEFAULT_BACKEND_URL", "\"http://10.0.2.2:8000/\"")
+        // Default backend URL points to the deployed HTTPS Render service.
+        // Can also be updated anytime inside Settings -> Backend Server URL.
+        buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://accessai-backend.onrender.com/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

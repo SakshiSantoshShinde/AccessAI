@@ -8,9 +8,9 @@ class VisionRepositoryTest {
 
     @Test
     fun normalizeBaseUrl_addsTrailingSlashAndHandlesBlank() {
-        assertEquals("http://192.168.1.5:8000/", NetworkClient.normalizeBaseUrl("http://192.168.1.5:8000"))
+        assertEquals("https://my-accessai.onrender.com/", NetworkClient.normalizeBaseUrl("https://my-accessai.onrender.com"))
         assertEquals("https://accessai.onrender.com/", NetworkClient.normalizeBaseUrl("https://accessai.onrender.com/"))
-        assertEquals("http://10.0.2.2:8000/", NetworkClient.normalizeBaseUrl("   "))
+        assertEquals("https://accessai-backend.onrender.com/", NetworkClient.normalizeBaseUrl("   "))
     }
 
     @Test
