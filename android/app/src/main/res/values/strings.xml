@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
-    <string name="home_welcome_message">Welcome to AccessAI. What would you like me to do? Tap a button or tap Speak and say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
+    <string name="home_welcome_message">Welcome to AccessAI. Hands-free voice listening is active. Say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
     <string name="phase_badge">v1.0 • SDG 10 Visual Assistant</string>
 
     <!-- Main actions -->
@@ -121,6 +121,9 @@
     <string name="settings_high_contrast">High-Contrast Dark Mode</string>
     <string name="settings_large_text">Large Status &amp; Reader Text</string>
     <string name="settings_save_history">Save Text History Locally</string>
+    <string name="settings_hands_free_voice">Hands-Free Always-Ready Voice</string>
+    <string name="settings_hands_free_on">Hands-free voice listening enabled.</string>
+    <string name="settings_hands_free_off">Hands-free voice listening disabled. Use the Speak button for voice commands.</string>
     <string name="settings_backend_heading">Backend Server URL</string>
     <string name="settings_backend_hint">Deployed AccessAI backend HTTPS URL</string>
     <string name="settings_save_url">Save URL</string>

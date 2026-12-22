@@ -182,6 +182,15 @@
                 android:textColor="@color/access_text_primary"
                 android:textSize="16sp" />
 
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchHandsFreeVoice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:text="@string/settings_hands_free_voice"
+                android:textColor="@color/access_text_primary"
+                android:textSize="16sp" />
+
             <!-- Backend URL -->
             <TextView
                 android:layout_width="wrap_content"

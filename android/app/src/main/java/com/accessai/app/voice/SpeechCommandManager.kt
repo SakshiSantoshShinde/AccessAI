@@ -3,16 +3,18 @@ package com.accessai.app.voice
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import java.util.Locale
 
 /**
- * Push-to-talk wrapper around Android [SpeechRecognizer].
- *
- * Intentionally does NOT perform always-on background listening (battery, privacy,
- * and TalkBack/TTS collision safety).
+ * Wrapper around Android [SpeechRecognizer] supporting both:
+ * - Hands-free continuous voice listening (default for visually impaired users,
+ *   automatically pausing while TTS speaks or when a text input field is focused).
+ * - Manual push-to-talk fallback via the Speak button.
  */
 class SpeechCommandManager(
     context: Context,
@@ -27,12 +29,41 @@ class SpeechCommandManager(
     }
 
     private val appContext = context.applicationContext
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var speechRecognizer: SpeechRecognizer? = null
     private var isListening = false
+    private var continuousEnabled = false
+    private var isPausedExternally = false
+    private var activeLanguageTag: String = Locale.getDefault().toLanguageTag()
+    private var restartRunnable: Runnable? = null
 
     fun isAvailable(): Boolean = SpeechRecognizer.isRecognitionAvailable(appContext)
 
-    fun startListening(languageTag: String = Locale.getDefault().toLanguageTag()) {
+    fun setContinuousMode(enabled: Boolean, languageTag: String = activeLanguageTag) {
+        continuousEnabled = enabled
+        activeLanguageTag = languageTag
+        if (!enabled) {
+            cancelPendingRestart()
+        }
+    }
+
+    fun pauseForExternalEvent() {
+        isPausedExternally = true
+        cancelPendingRestart()
+        stopListening()
+    }
+
+    fun resumeIfContinuous(delayMs: Long = 350L) {
+        isPausedExternally = false
+        if (!continuousEnabled) return
+        scheduleRestart(delayMs)
+    }
+
+    fun startListening(languageTag: String = activeLanguageTag) {
+        activeLanguageTag = languageTag
+        isPausedExternally = false
+        cancelPendingRestart()
+
         if (!isAvailable()) {
             listener.onListeningError(
                 "Speech recognition is not available on this device. Please install or enable Google Speech Services.",
@@ -40,35 +71,65 @@ class SpeechCommandManager(
             return
         }
 
-        stopListening()
-        val recognizer = SpeechRecognizer.createSpeechRecognizer(appContext)
-        speechRecognizer = recognizer
-        recognizer.setRecognitionListener(createRecognitionListener())
+        if (isListening) return
 
-        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
-            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+        runCatching {
+            val recognizer = speechRecognizer ?: SpeechRecognizer.createSpeechRecognizer(appContext).also {
+                speechRecognizer = it
+                it.setRecognitionListener(createRecognitionListener())
+            }
+
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
+                putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            }
+
+            isListening = true
+            listener.onListeningStarted()
+            recognizer.startListening(intent)
+        }.onFailure {
+            isListening = false
+            listener.onListeningEnded()
+            if (continuousEnabled && !isPausedExternally) {
+                scheduleRestart(1500L)
+            }
         }
-
-        isListening = true
-        listener.onListeningStarted()
-        recognizer.startListening(intent)
     }
 
     fun stopListening() {
+        cancelPendingRestart()
         if (isListening) {
             isListening = false
-            speechRecognizer?.cancel()
+            runCatching { speechRecognizer?.cancel() }
             listener.onListeningEnded()
         }
     }
 
     fun destroy() {
+        continuousEnabled = false
+        cancelPendingRestart()
         stopListening()
-        speechRecognizer?.destroy()
+        runCatching { speechRecognizer?.destroy() }
         speechRecognizer = null
+    }
+
+    private fun scheduleRestart(delayMs: Long) {
+        cancelPendingRestart()
+        if (!continuousEnabled || isPausedExternally || isListening) return
+        val runnable = Runnable {
+            if (continuousEnabled && !isPausedExternally && !isListening) {
+                startListening(activeLanguageTag)
+            }
+        }
+        restartRunnable = runnable
+        mainHandler.postDelayed(runnable, delayMs)
+    }
+
+    private fun cancelPendingRestart() {
+        restartRunnable?.let { mainHandler.removeCallbacks(it) }
+        restartRunnable = null
     }
 
     private fun createRecognitionListener() = object : RecognitionListener {
@@ -83,7 +144,32 @@ class SpeechCommandManager(
         override fun onError(error: Int) {
             isListening = false
             listener.onListeningEnded()
-            listener.onListeningError(mapErrorMessage(error))
+
+            val isSilenceOrNoMatch = error == SpeechRecognizer.ERROR_NO_MATCH ||
+                error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+
+            if (continuousEnabled && !isPausedExternally) {
+                when {
+                    error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
+                        continuousEnabled = false
+                        listener.onListeningError(mapErrorMessage(error))
+                    }
+                    isSilenceOrNoMatch -> {
+                        // Silently re-arm in hands-free mode instead of repeating error speech.
+                        scheduleRestart(800L)
+                    }
+                    error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
+                        scheduleRestart(1500L)
+                    }
+                    error == SpeechRecognizer.ERROR_CLIENT -> Unit
+                    else -> {
+                        listener.onListeningError(mapErrorMessage(error))
+                        scheduleRestart(2500L)
+                    }
+                }
+            } else if (error != SpeechRecognizer.ERROR_CLIENT) {
+                listener.onListeningError(mapErrorMessage(error))
+            }
         }
 
         override fun onResults(results: Bundle?) {
@@ -93,7 +179,6 @@ class SpeechCommandManager(
             val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
             val bestText = matches.firstOrNull().orEmpty()
 
-            // Try each candidate hypothesis in order before falling back to UNKNOWN.
             val matchedCommand = matches
                 .map { VoiceCommandParser.parse(it) }
                 .firstOrNull { it != VoiceCommand.UNKNOWN }
@@ -116,7 +201,7 @@ class SpeechCommandManager(
         SpeechRecognizer.ERROR_NO_MATCH -> "I did not understand that command. Try saying Describe surroundings, Read text, or Help."
         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Voice recognizer is busy. Please wait a moment and try again."
         SpeechRecognizer.ERROR_SERVER -> "Speech service error. Please try again."
-        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech detected. Tap the microphone button and speak clearly."
+        SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No speech detected. Speak clearly when listening is active."
         else -> "Voice recognition failed. Please try again or use the touch buttons."
     }
 }

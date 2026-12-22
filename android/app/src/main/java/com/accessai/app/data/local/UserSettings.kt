@@ -8,5 +8,6 @@ data class UserSettings(
     val highContrastMode: Boolean = false,
     val largeTextMode: Boolean = false,
     val saveHistoryEnabled: Boolean = true,
+    val handsFreeVoiceEnabled: Boolean = true,
     val backendBaseUrl: String = BuildConfig.DEFAULT_BACKEND_URL,
 )

@@ -50,6 +50,8 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private var pendingVoiceStartRunnable: Runnable? = null
     private var lastAnnouncementCounter = 0
     private var activeLanguageTag = "en-US"
+    private var handsFreeEnabled = true
+    private var askedStartupMicPermission = false
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -75,6 +77,13 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
         ttsManager = TtsManager(this) { speaking, paused ->
             viewModel.onSpeechStateChanged(speaking, paused)
+            if (speaking) {
+                speechManager.pauseForExternalEvent()
+            } else if (!paused && handsFreeEnabled && hasMicPermission() &&
+                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            ) {
+                speechManager.resumeIfContinuous(400L)
+            }
         }
         speechManager = SpeechCommandManager(this, this)
 
@@ -86,6 +95,27 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         if (savedInstanceState == null && !AccessibilityHelper.isTalkBackActive(this)) {
             ttsManager.speak(getString(R.string.home_welcome_message))
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!handsFreeEnabled) return
+        if (!hasMicPermission()) {
+            if (!askedStartupMicPermission) {
+                askedStartupMicPermission = true
+                micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        } else {
+            speechManager.setContinuousMode(true, activeLanguageTag)
+            if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
+                speechManager.resumeIfContinuous(450L)
+            }
+        }
+    }
+
+    override fun onPause() {
+        speechManager.pauseForExternalEvent()
+        super.onPause()
     }
 
     override fun onStop() {
@@ -212,12 +242,15 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             .show()
     }
 
-    private fun requestMicAndListen() {
-        val granted = ContextCompat.checkSelfPermission(
+    private fun hasMicPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.RECORD_AUDIO,
         ) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
+    }
+
+    private fun requestMicAndListen() {
+        if (hasMicPermission()) {
             beginPushToTalk()
         } else {
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -247,6 +280,18 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     val locale = AccessibilityHelper.localeForCode(settings.languageCode)
                     ttsManager.setLanguage(locale)
                     activeLanguageTag = locale.toLanguageTag()
+                    handsFreeEnabled = settings.handsFreeVoiceEnabled
+                    speechManager.setContinuousMode(
+                        enabled = handsFreeEnabled && hasMicPermission(),
+                        languageTag = activeLanguageTag,
+                    )
+                    if (!handsFreeEnabled) {
+                        speechManager.pauseForExternalEvent()
+                    } else if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow() &&
+                        hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    ) {
+                        speechManager.resumeIfContinuous(400L)
+                    }
 
                     val statusSize = if (settings.largeTextMode) 20f else 16f
                     val subtitleSize = if (settings.largeTextMode) 22f else 18f

@@ -30,6 +30,7 @@ class SettingsDataStore(context: Context) {
             highContrastMode = prefs[KEY_HIGH_CONTRAST] ?: false,
             largeTextMode = prefs[KEY_LARGE_TEXT] ?: false,
             saveHistoryEnabled = prefs[KEY_SAVE_HISTORY] ?: true,
+            handsFreeVoiceEnabled = prefs[KEY_HANDS_FREE_VOICE] ?: true,
             backendBaseUrl = prefs[KEY_BACKEND_URL]?.takeIf { it.isNotBlank() }
                 ?: BuildConfig.DEFAULT_BACKEND_URL,
         )
@@ -57,6 +58,10 @@ class SettingsDataStore(context: Context) {
         appContext.settingsDataStore.edit { it[KEY_SAVE_HISTORY] = enabled }
     }
 
+    suspend fun setHandsFreeVoice(enabled: Boolean) {
+        appContext.settingsDataStore.edit { it[KEY_HANDS_FREE_VOICE] = enabled }
+    }
+
     suspend fun setBackendUrl(url: String) {
         val cleaned = url.trim().ifBlank { BuildConfig.DEFAULT_BACKEND_URL }
         appContext.settingsDataStore.edit { it[KEY_BACKEND_URL] = cleaned }
@@ -68,6 +73,7 @@ class SettingsDataStore(context: Context) {
         private val KEY_HIGH_CONTRAST = booleanPreferencesKey("high_contrast_mode")
         private val KEY_LARGE_TEXT = booleanPreferencesKey("large_text_mode")
         private val KEY_SAVE_HISTORY = booleanPreferencesKey("save_history_enabled")
+        private val KEY_HANDS_FREE_VOICE = booleanPreferencesKey("hands_free_voice_enabled")
         private val KEY_BACKEND_URL = stringPreferencesKey("backend_base_url")
 
         fun normalizeLanguage(code: String): String {

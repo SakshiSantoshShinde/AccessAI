@@ -122,6 +122,20 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        binding.switchHandsFreeVoice.setOnCheckedChangeListener { _, isChecked ->
+            if (isBindingState) return@setOnCheckedChangeListener
+            lifecycleScope.launch {
+                app.settingsDataStore.setHandsFreeVoice(isChecked)
+                val msg = if (isChecked) {
+                    getString(R.string.settings_hands_free_on)
+                } else {
+                    getString(R.string.settings_hands_free_off)
+                }
+                binding.tvSettingsStatus.text = msg
+                ttsManager.speak(msg)
+            }
+        }
+
         binding.btnSaveBackendUrl.setOnClickListener {
             val normalized = NetworkClient.normalizeBaseUrl(binding.etBackendUrl.text?.toString().orEmpty())
             binding.etBackendUrl.setText(normalized)
@@ -173,6 +187,7 @@ class SettingsActivity : AppCompatActivity() {
                     binding.switchHighContrast.isChecked = settings.highContrastMode
                     binding.switchLargeText.isChecked = settings.largeTextMode
                     binding.switchSaveHistory.isChecked = settings.saveHistoryEnabled
+                    binding.switchHandsFreeVoice.isChecked = settings.handsFreeVoiceEnabled
                     if (binding.etBackendUrl.text.isNullOrBlank()) {
                         binding.etBackendUrl.setText(settings.backendBaseUrl)
                     }

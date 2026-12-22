@@ -53,6 +53,8 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private var pendingVoiceRunnable: Runnable? = null
     private var activeLanguageCode = "en"
     private var activeLanguageTag = "en-US"
+    private var handsFreeEnabled = true
+    private var isTypingManually = false
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -81,6 +83,13 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
         ttsManager = TtsManager(this) { speaking, paused ->
             viewModel.onSpeechStateChanged(speaking, paused)
+            if (speaking) {
+                speechManager.pauseForExternalEvent()
+            } else if (!paused && handsFreeEnabled && !isTypingManually && hasMicPermission() &&
+                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            ) {
+                speechManager.resumeIfContinuous(400L)
+            }
         }
         speechManager = SpeechCommandManager(this, this)
 
@@ -105,6 +114,21 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             viewModel.setStatus(prompt)
             ttsManager.speak(prompt)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (handsFreeEnabled && !isTypingManually && hasMicPermission()) {
+            speechManager.setContinuousMode(true, activeLanguageTag)
+            if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
+                speechManager.resumeIfContinuous(450L)
+            }
+        }
+    }
+
+    override fun onPause() {
+        speechManager.pauseForExternalEvent()
+        super.onPause()
     }
 
     override fun onStop() {
@@ -148,8 +172,19 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             ttsManager.speak(msg)
         }
 
+        binding.etVqaQuestion.setOnFocusChangeListener { _, hasFocus ->
+            isTypingManually = hasFocus
+            if (hasFocus) {
+                speechManager.pauseForExternalEvent()
+            } else if (handsFreeEnabled && hasMicPermission() && !ttsManager.isSpeakingNow()) {
+                speechManager.resumeIfContinuous(400L)
+            }
+        }
+
         binding.btnVqaSend.setOnClickListener {
             val question = binding.etVqaQuestion.text?.toString().orEmpty().trim()
+            binding.etVqaQuestion.clearFocus()
+            isTypingManually = false
             submitQuestion(question)
         }
 
@@ -281,12 +316,15 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         }
     }
 
-    private fun requestMicAndAsk() {
-        val granted = ContextCompat.checkSelfPermission(
+    private fun hasMicPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.RECORD_AUDIO,
         ) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
+    }
+
+    private fun requestMicAndAsk() {
+        if (hasMicPermission()) {
             beginVoiceQuestion()
         } else {
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -351,6 +389,18 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     activeLanguageTag = locale.toLanguageTag()
                     ttsManager.setSpeechRate(settings.speechRate)
                     ttsManager.setLanguage(locale)
+                    handsFreeEnabled = settings.handsFreeVoiceEnabled
+                    speechManager.setContinuousMode(
+                        enabled = handsFreeEnabled && hasMicPermission(),
+                        languageTag = activeLanguageTag,
+                    )
+                    if (!handsFreeEnabled || isTypingManually) {
+                        speechManager.pauseForExternalEvent()
+                    } else if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow() &&
+                        hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    ) {
+                        speechManager.resumeIfContinuous(400L)
+                    }
                 }
             }
         }

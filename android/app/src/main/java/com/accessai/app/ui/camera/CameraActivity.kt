@@ -63,6 +63,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var activeLanguageCode = "en"
     private var activeLanguageTag = "en-US"
+    private var handsFreeEnabled = true
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -121,6 +122,13 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
         ttsManager = TtsManager(this) { speaking, paused ->
             viewModel.onSpeechStateChanged(speaking, paused)
+            if (speaking) {
+                speechManager.pauseForExternalEvent()
+            } else if (!paused && handsFreeEnabled && hasMicPermission() &&
+                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            ) {
+                speechManager.resumeIfContinuous(400L)
+            }
         }
         speechManager = SpeechCommandManager(this, this)
 
@@ -129,6 +137,21 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         observeUiState()
         observeSettings()
         ensureCameraPermissionAndStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (handsFreeEnabled && hasMicPermission()) {
+            speechManager.setContinuousMode(true, activeLanguageTag)
+            if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
+                speechManager.resumeIfContinuous(450L)
+            }
+        }
+    }
+
+    override fun onPause() {
+        speechManager.pauseForExternalEvent()
+        super.onPause()
     }
 
     override fun onStop() {
@@ -448,6 +471,18 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     activeLanguageTag = locale.toLanguageTag()
                     ttsManager.setSpeechRate(settings.speechRate)
                     ttsManager.setLanguage(locale)
+                    handsFreeEnabled = settings.handsFreeVoiceEnabled
+                    speechManager.setContinuousMode(
+                        enabled = handsFreeEnabled && hasMicPermission(),
+                        languageTag = activeLanguageTag,
+                    )
+                    if (!handsFreeEnabled) {
+                        speechManager.pauseForExternalEvent()
+                    } else if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow() &&
+                        hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    ) {
+                        speechManager.resumeIfContinuous(400L)
+                    }
                 }
             }
         }
@@ -545,12 +580,15 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         }
     }
 
-    private fun requestMicAndListen() {
-        val granted = ContextCompat.checkSelfPermission(
+    private fun hasMicPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.RECORD_AUDIO,
         ) == PackageManager.PERMISSION_GRANTED
-        if (granted) {
+    }
+
+    private fun requestMicAndListen() {
+        if (hasMicPermission()) {
             beginPushToTalk()
         } else {
             micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)

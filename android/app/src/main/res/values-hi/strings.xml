@@ -115,6 +115,9 @@
     <string name="settings_high_contrast">हाई-कॉन्ट्रास्ट डार्क मोड</string>
     <string name="settings_large_text">बड़ा टेक्स्ट आकार</string>
     <string name="settings_save_history">टेक्स्ट इतिहास सहेजें</string>
+    <string name="settings_hands_free_voice">हैंड्स-फ्री लगातार वॉइस सुनना</string>
+    <string name="settings_hands_free_on">हैंड्स-फ्री वॉइस सुनना चालू है।</string>
+    <string name="settings_hands_free_off">हैंड्स-फ्री वॉइस बंद है। कमांड देने के लिए बोलें बटन दबाएं।</string>
     <string name="settings_backend_heading">बैकएंड सर्वर URL</string>
     <string name="settings_backend_hint">FastAPI सर्वर URL</string>
     <string name="settings_save_url">URL सहेजें</string>
