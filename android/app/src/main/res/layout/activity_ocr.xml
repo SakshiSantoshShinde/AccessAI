@@ -57,7 +57,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical">
 
             <!-- Thumbnail + Source Card (Stitch AI Style) -->
@@ -217,11 +217,13 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Extracted Text Card (Stitch AI nested slate box inside white card) -->
+            <!-- Extracted Text Card (expands to fill vertical space cleanly) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
                 android:layout_marginTop="14dp"
+                android:layout_weight="1"
+                android:minHeight="220dp"
                 app:cardBackgroundColor="@color/access_surface"
                 app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
@@ -230,7 +232,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="vertical"
                     android:padding="16dp">
 
@@ -245,8 +247,10 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="0dp"
                         android:layout_marginTop="10dp"
+                        android:layout_weight="1"
+                        android:minHeight="120dp"
                         app:cardBackgroundColor="@color/access_banner_bg"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="0dp"

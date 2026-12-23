@@ -3,13 +3,65 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Stitch AI concentric ring + center dot -->
+
+    <!-- Top-left white camera framing bracket -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,54m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0"
-        android:strokeWidth="6"
-        android:strokeColor="#FFFFFF" />
+        android:pathData="M26,41 L26,32 Q26,29 29,29 L38,29"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Bottom-right white camera framing bracket -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M75,67 L75,76 Q75,79 72,79 L63,79"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Upper white eye crescent -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,54m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0" />
+        android:pathData="M23,55 C31,37 56,33 71,50 C59,41 39,43 30,57 L42,67 C33,65 26,60 23,55 Z" />
+
+    <!-- Lower cyan eye sweep -->
+    <path
+        android:fillColor="#00D2C6"
+        android:pathData="M29,63 C44,77 65,71 73,51 C66,65 46,72 29,63 Z" />
+
+    <!-- White iris circle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,54m-11.5,0a11.5,11.5 0,1 1,23 0a11.5,11.5 0,1 1,-23 0" />
+
+    <!-- Navy accessibility human icon inside iris -->
+    <path
+        android:fillColor="#04203C"
+        android:pathData="M50,47.5m-2.3,0a2.3,2.3 0,1 1,4.6 0a2.3,2.3 0,1 1,-4.6 0" />
+    <path
+        android:fillColor="#04203C"
+        android:pathData="M43.2,50.8 C43.6,50.2 44.4,50.1 45.0,50.5 L48.2,52.6 L51.8,52.6 L55.0,50.5 C55.6,50.1 56.4,50.2 56.8,50.8 C57.1,51.4 56.9,52.1 56.3,52.5 L52.3,55.2 L54.1,63.2 C54.2,63.9 53.7,64.5 53.0,64.5 C52.4,64.5 51.9,64.1 51.7,63.5 L50.0,57.7 L48.3,63.5 C48.1,64.1 47.6,64.5 47.0,64.5 C46.3,64.5 45.8,63.9 45.9,63.2 L47.7,55.2 L43.7,52.5 C43.1,52.1 42.9,51.4 43.2,50.8 Z" />
+
+    <!-- Three cyan voice/sound wave arcs on the right -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M73,46 Q78.5,54 73,62"
+        android:strokeWidth="2.8"
+        android:strokeColor="#00D2C6"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M78,41 Q85.5,54 78,67"
+        android:strokeWidth="2.8"
+        android:strokeColor="#00D2C6"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M83,36 Q92,54 83,72"
+        android:strokeWidth="2.8"
+        android:strokeColor="#00D2C6"
+        android:strokeLineCap="round" />
 </vector>
