@@ -8,6 +8,7 @@
 
     <!-- Main actions -->
     <string name="action_describe_surroundings">Describe Surroundings</string>
+    <string name="hero_describe_hint">Point camera &amp; hear what is around you</string>
     <string name="desc_describe_surroundings">Open the camera to capture and prepare a scene image. AI descriptions connect in Phase 4.</string>
 
     <string name="action_read_text">Read Text</string>

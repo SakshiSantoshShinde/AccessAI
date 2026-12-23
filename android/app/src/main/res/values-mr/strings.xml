@@ -7,6 +7,7 @@
     <string name="audio_on_badge">ऑडिओ सुरू</string>
 
     <string name="action_describe_surroundings">परिसराचे वर्णन करा</string>
+    <string name="hero_describe_hint">कॅमेरा दाखवा आणि सभोवतालचे वर्णन ऐका</string>
     <string name="desc_describe_surroundings">कॅमेरा उघडून फोटो काढा. AI वर्णन फेज 4 मध्ये जोडले जाईल.</string>
 
     <string name="action_read_text">मजकूर वाचा</string>
