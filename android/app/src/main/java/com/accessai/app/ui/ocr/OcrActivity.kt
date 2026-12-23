@@ -1,5 +1,7 @@
 package com.accessai.app.ui.ocr
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -103,6 +105,7 @@ class OcrActivity : AppCompatActivity() {
 
         binding.btnSummarizeOcr.setOnClickListener { summarizeExtractedText() }
         binding.btnCloudOcrFallback.setOnClickListener { runCloudOcrFallback() }
+        binding.btnCopyOcr.setOnClickListener { copyExtractedText() }
 
         binding.btnOcrRepeat.setOnClickListener {
             if (ttsManager.hasLastMessage()) {
@@ -136,6 +139,7 @@ class OcrActivity : AppCompatActivity() {
                     }
                     binding.tvOcrSummary.text = state.summaryText
                     binding.btnSummarizeOcr.isEnabled = !state.isLoading && state.hasText
+                    binding.btnCopyOcr.isEnabled = !state.isLoading && state.hasText
                     binding.btnCloudOcrFallback.isEnabled = !state.isLoading
                     binding.btnOcrPauseResume.text = if (state.isPaused) {
                         getString(R.string.action_resume)
@@ -258,6 +262,16 @@ class OcrActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun copyExtractedText() {
+        val text = viewModel.uiState.value.extractedText.trim()
+        if (text.isEmpty()) return
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("AccessAI OCR", text))
+        val msg = getString(R.string.ocr_copied_to_clipboard)
+        viewModel.onError(msg)
+        ttsManager.speak(msg)
     }
 
     private fun currentLanguageCode(): String = activeLanguageCode

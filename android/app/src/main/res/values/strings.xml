@@ -4,6 +4,7 @@
     <string name="home_subtitle">Universal Visual Assistance</string>
     <string name="home_welcome_message">Welcome to AccessAI. Hands-free voice listening is active. Say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
     <string name="phase_badge">v1.0 • SDG 10 Visual Assistant</string>
+    <string name="audio_on_badge">Audio On</string>
 
     <!-- Main actions -->
     <string name="action_describe_surroundings">Describe Surroundings</string>
@@ -136,6 +137,18 @@
     <string name="settings_connection_ok">Connected to AccessAI backend. Active provider: %1$s. AI key configured: %2$s.</string>
     <string name="settings_privacy_title">Cloud Processing &amp; Privacy Notice</string>
     <string name="settings_privacy_body">On-device OCR (ML Kit), Preferences (DataStore), and History (Room) work offline on your phone. Scene Description, Object Identification, Visual Q&amp;A, and Summarization send resized images or text to your configured FastAPI backend and cloud AI provider temporarily for analysis.</string>
+
+    <!-- Stitch AI Theme Polish Strings -->
+    <string name="action_copy_text">Copy Text</string>
+    <string name="ocr_copied_to_clipboard">Extracted text copied to clipboard.</string>
+    <string name="action_cloud_ocr_short">Cloud OCR</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_scenes">Scenes</string>
+    <string name="history_filter_text">Text</string>
+    <string name="settings_display_section">Display &amp; Contrast</string>
+    <string name="settings_speech_section">Speech &amp; Audio</string>
+    <string name="settings_rate_slower">- Slower</string>
+    <string name="settings_rate_faster">+ Faster</string>
     <string name="gallery_cancelled">Gallery selection cancelled.</string>
     <string name="action_capture_image">Capture Image</string>
     <string name="desc_capture_image">Take a photo with the camera and prepare it for analysis.</string>

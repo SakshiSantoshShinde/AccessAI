@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -13,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.accessai.app.AccessAiApp
 import com.accessai.app.R
+import com.accessai.app.data.local.HistoryEntity
 import com.accessai.app.databinding.ActivityHistoryBinding
 import com.accessai.app.util.AccessibilityHelper
 import com.accessai.app.voice.TtsManager
@@ -28,6 +30,10 @@ class HistoryActivity : AppCompatActivity() {
     private lateinit var binding: ActivityHistoryBinding
     private lateinit var ttsManager: TtsManager
     private lateinit var adapter: HistoryAdapter
+    private var allEntries: List<HistoryEntity> = emptyList()
+    private var activeFilter: Filter = Filter.ALL
+
+    private enum class Filter { ALL, SCENES, TEXT }
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -81,6 +87,10 @@ class HistoryActivity : AppCompatActivity() {
             ttsManager.stop()
         }
 
+        binding.btnFilterAll.setOnClickListener { setFilter(Filter.ALL) }
+        binding.btnFilterScenes.setOnClickListener { setFilter(Filter.SCENES) }
+        binding.btnFilterText.setOnClickListener { setFilter(Filter.TEXT) }
+
         binding.btnClearAllHistory.setOnClickListener {
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.history_clear_confirm_title)
@@ -107,12 +117,49 @@ class HistoryActivity : AppCompatActivity() {
                 }
                 launch {
                     app.historyRepository.observeHistory().collect { entries ->
-                        adapter.submitList(entries)
-                        binding.tvHistoryEmpty.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
+                        allEntries = entries
+                        applyFilter()
                         binding.btnClearAllHistory.isEnabled = entries.isNotEmpty()
                     }
                 }
             }
+        }
+    }
+
+    private fun setFilter(filter: Filter) {
+        activeFilter = filter
+        updateFilterPills()
+        applyFilter()
+    }
+
+    private fun applyFilter() {
+        val filtered = when (activeFilter) {
+            Filter.ALL -> allEntries
+            Filter.SCENES -> allEntries.filter {
+                it.mode == "DESCRIBE_SURROUNDINGS" || it.mode == "IDENTIFY_OBJECTS" || it.mode == "ASK_QUESTION"
+            }
+            Filter.TEXT -> allEntries.filter {
+                it.mode == "READ_TEXT" || it.mode == "READ_TEXT_CLOUD" || it.mode == "OCR_SUMMARY"
+            }
+        }
+        adapter.submitList(filtered)
+        binding.tvHistoryEmpty.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun updateFilterPills() {
+        val primary = ContextCompat.getColor(this, R.color.access_primary)
+        val onPrimary = ContextCompat.getColor(this, R.color.access_on_primary)
+        val surface = ContextCompat.getColor(this, R.color.access_surface)
+        val textPrimary = ContextCompat.getColor(this, R.color.access_text_primary)
+
+        val mapping = listOf(
+            binding.btnFilterAll to (activeFilter == Filter.ALL),
+            binding.btnFilterScenes to (activeFilter == Filter.SCENES),
+            binding.btnFilterText to (activeFilter == Filter.TEXT),
+        )
+        for ((button, selected) in mapping) {
+            button.setBackgroundColor(if (selected) primary else surface)
+            button.setTextColor(if (selected) onPrimary else textPrimary)
         }
     }
 }

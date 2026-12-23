@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- High-contrast light palette (WCAG AAA focused) -->
-    <color name="access_bg">#F8FAFC</color>
+    <!-- Stitch AI Accessible Theme (Warm Cream + Deep Navy + Accessible Teal) -->
+    <color name="access_bg">#FAF7F2</color>
     <color name="access_surface">#FFFFFF</color>
-    <color name="access_surface_border">#1E293B</color>
-    <color name="access_text_primary">#0F172A</color>
-    <color name="access_text_secondary">#334155</color>
+    <color name="access_surface_border">#7B8FA6</color>
+    <color name="access_text_primary">#0F2744</color>
+    <color name="access_text_secondary">#475569</color>
 
-    <color name="access_primary">#1E3A8A</color>
+    <color name="access_primary">#00796B</color>
     <color name="access_on_primary">#FFFFFF</color>
-    <color name="access_primary_dark">#172554</color>
+    <color name="access_primary_dark">#005B4F</color>
 
-    <color name="access_secondary">#0F766E</color>
+    <color name="access_secondary">#00796B</color>
     <color name="access_on_secondary">#FFFFFF</color>
 
-    <color name="access_accent">#B45309</color>
+    <color name="access_accent">#B91C1C</color>
     <color name="access_on_accent">#FFFFFF</color>
 
-    <color name="access_banner_bg">#E2E8F0</color>
-    <color name="access_banner_text">#0F172A</color>
+    <color name="access_banner_bg">#EDF2F7</color>
+    <color name="access_banner_text">#0F2744</color>
     <color name="access_notice_bg">#FEF3C7</color>
-    <color name="access_notice_border">#92400E</color>
+    <color name="access_notice_border">#B45309</color>
     <color name="access_notice_text">#451A03</color>
 </resources>

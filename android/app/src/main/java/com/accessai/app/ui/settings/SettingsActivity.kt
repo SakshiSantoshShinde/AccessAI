@@ -17,6 +17,7 @@ import com.accessai.app.databinding.ActivitySettingsBinding
 import com.accessai.app.util.AccessibilityHelper
 import com.accessai.app.voice.TtsManager
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * Accessibility, language, speech-rate, privacy, and backend server settings screen
@@ -91,6 +92,14 @@ class SettingsActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 app.settingsDataStore.setSpeechRate(value)
             }
+        }
+
+        binding.btnRateSlower.setOnClickListener {
+            adjustSpeechRate(-0.1f)
+        }
+
+        binding.btnRateFaster.setOnClickListener {
+            adjustSpeechRate(0.1f)
         }
 
         binding.btnTestVoice.setOnClickListener {
@@ -169,6 +178,18 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun adjustSpeechRate(delta: Float) {
+        val current = binding.sliderSpeechRate.value
+        val next = ((current + delta) * 10f).roundToInt() / 10f
+        val clamped = next.coerceIn(0.7f, 1.6f)
+        binding.sliderSpeechRate.value = clamped
+        ttsManager.setSpeechRate(clamped)
+        lifecycleScope.launch {
+            app.settingsDataStore.setSpeechRate(clamped)
+            ttsManager.speak(getString(R.string.settings_speech_rate_value, clamped))
         }
     }
 

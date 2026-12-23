@@ -7,6 +7,7 @@
     android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/access_surface"
     app:cardCornerRadius="@dimen/card_corner_radius"
+    app:cardElevation="0dp"
     app:strokeColor="@color/access_surface_border"
     app:strokeWidth="1.5dp">
 
@@ -27,8 +28,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textColor="@color/access_primary"
-                android:textSize="16sp"
+                android:textColor="@color/access_text_primary"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -45,19 +46,19 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:lineSpacingExtra="4dp"
-            android:textColor="@color/access_text_primary"
+            android:textColor="@color/access_text_secondary"
             android:textIsSelectable="true"
             android:textSize="16sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHistorySpeak"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Material3.Button"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
@@ -65,8 +66,9 @@
                 android:minHeight="48dp"
                 android:text="@string/action_read_aloud"
                 android:textAllCaps="false"
-                android:textColor="@color/access_text_primary"
-                app:strokeColor="@color/access_surface_border" />
+                android:textColor="@color/access_on_primary"
+                app:backgroundTint="@color/access_primary"
+                app:cornerRadius="12dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHistoryDelete"
@@ -79,7 +81,9 @@
                 android:text="@string/action_delete"
                 android:textAllCaps="false"
                 android:textColor="@color/access_accent"
-                app:strokeColor="@color/access_accent" />
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/access_accent"
+                app:strokeWidth="1.5dp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

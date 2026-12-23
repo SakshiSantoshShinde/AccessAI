@@ -7,6 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/access_bg">
 
+    <!-- Stitch AI Header -->
     <LinearLayout
         android:id="@+id/historyTopBar"
         android:layout_width="0dp"
@@ -14,7 +15,7 @@
         android:background="@color/access_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="16dp"
         android:paddingTop="12dp"
         android:paddingEnd="16dp"
         android:paddingBottom="12dp"
@@ -24,25 +25,19 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHistoryBack"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.AccessAI.BackPillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="56dp"
-            android:minHeight="52dp"
             android:contentDescription="@string/desc_go_back"
-            android:text="@string/action_go_back"
-            android:textColor="@color/access_primary"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:icon="@drawable/ic_back"
-            app:iconTint="@color/access_primary" />
+            android:text="@string/action_go_back" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:accessibilityHeading="true"
+            android:gravity="center"
             android:text="@string/action_history"
             android:textColor="@color/access_text_primary"
             android:textSize="20sp"
@@ -50,28 +45,91 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnClearAllHistory"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="48dp"
             android:text="@string/action_clear_all"
             android:textAllCaps="false"
-            android:textColor="@color/access_accent" />
+            android:textColor="@color/access_accent"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/access_accent"
+            app:strokeWidth="1.5dp" />
+    </LinearLayout>
+
+    <!-- Stitch AI Filter Pills (All / Scenes / Text) -->
+    <LinearLayout
+        android:id="@+id/historyFilterBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/historyTopBar">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFilterAll"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="@string/history_filter_all"
+            android:textAllCaps="false"
+            android:textColor="@color/access_on_primary"
+            app:backgroundTint="@color/access_primary"
+            app:cornerRadius="12dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFilterScenes"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="@string/history_filter_scenes"
+            android:textAllCaps="false"
+            android:textColor="@color/access_text_primary"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/access_surface_border"
+            app:strokeWidth="1.5dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFilterText"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="48dp"
+            android:text="@string/history_filter_text"
+            android:textAllCaps="false"
+            android:textColor="@color/access_text_primary"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/access_surface_border"
+            app:strokeWidth="1.5dp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/tvHistoryNotice"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="16dp"
         android:accessibilityLiveRegion="polite"
-        android:background="@color/access_banner_bg"
+        android:background="@drawable/bg_pill_chip"
         android:padding="12dp"
         android:text="@string/history_privacy_note"
         android:textColor="@color/access_banner_text"
-        android:textSize="14sp"
+        android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/historyTopBar" />
+        app:layout_constraintTop_toBottomOf="@id/historyFilterBar" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHistory"
@@ -104,7 +162,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/access_surface"
-        android:elevation="6dp"
+        android:elevation="4dp"
         android:orientation="horizontal"
         android:padding="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -120,7 +178,9 @@
             android:text="@string/action_stop"
             android:textAllCaps="false"
             android:textColor="@color/access_text_primary"
-            app:strokeColor="@color/access_surface_border" />
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/access_surface_border"
+            app:strokeWidth="1.5dp" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

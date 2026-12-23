@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/access_bg">
 
-    <!-- Header -->
+    <!-- Stitch AI Header -->
     <LinearLayout
         android:id="@+id/ocrTopBar"
         android:layout_width="0dp"
@@ -15,7 +15,7 @@
         android:background="@color/access_surface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="16dp"
         android:paddingTop="12dp"
         android:paddingEnd="16dp"
         android:paddingBottom="12dp"
@@ -25,25 +25,19 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOcrBack"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.AccessAI.BackPillButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minWidth="56dp"
-            android:minHeight="52dp"
             android:contentDescription="@string/desc_go_back"
-            android:text="@string/action_go_back"
-            android:textColor="@color/access_primary"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:icon="@drawable/ic_back"
-            app:iconTint="@color/access_primary" />
+            android:text="@string/action_go_back" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:accessibilityHeading="true"
+            android:gravity="end"
             android:text="@string/ocr_screen_title"
             android:textColor="@color/access_text_primary"
             android:textSize="20sp"
@@ -66,48 +60,59 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Thumbnail + status -->
-            <LinearLayout
+            <!-- Thumbnail + Source Card (Stitch AI Style) -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/ivOcrThumb"
-                    android:layout_width="84dp"
-                    android:layout_height="84dp"
-                    android:background="@color/access_surface"
-                    android:contentDescription="@string/desc_captured_preview"
-                    android:scaleType="centerCrop" />
+                app:cardBackgroundColor="@color/access_surface"
+                app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/access_surface_border"
+                app:strokeWidth="1.5dp">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="12dp">
 
-                    <TextView
-                        android:id="@+id/tvOcrSource"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/ocr_source_on_device"
-                        android:textColor="@color/access_secondary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:id="@+id/ivOcrThumb"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="@color/access_banner_bg"
+                        android:contentDescription="@string/desc_captured_preview"
+                        android:scaleType="centerCrop" />
 
-                    <TextView
-                        android:id="@+id/tvOcrStatus"
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:accessibilityLiveRegion="polite"
-                        android:text="@string/ocr_scanning"
-                        android:textColor="@color/access_text_primary"
-                        android:textSize="15sp" />
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvOcrSource"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ocr_source_on_device"
+                            android:textColor="@color/access_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvOcrStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:accessibilityLiveRegion="polite"
+                            android:text="@string/ocr_scanning"
+                            android:textColor="@color/access_text_primary"
+                            android:textSize="15sp" />
+                    </LinearLayout>
                 </LinearLayout>
-            </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Script mode selector -->
             <LinearLayout
@@ -127,7 +132,9 @@
                     android:text="@string/ocr_script_auto"
                     android:textAllCaps="false"
                     android:textColor="@color/access_text_primary"
-                    app:strokeColor="@color/access_surface_border" />
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/access_surface_border"
+                    app:strokeWidth="1.5dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnScriptLatin"
@@ -141,7 +148,9 @@
                     android:text="@string/ocr_script_english"
                     android:textAllCaps="false"
                     android:textColor="@color/access_text_primary"
-                    app:strokeColor="@color/access_surface_border" />
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/access_surface_border"
+                    app:strokeWidth="1.5dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnScriptDevanagari"
@@ -154,7 +163,9 @@
                     android:text="@string/ocr_script_devanagari"
                     android:textAllCaps="false"
                     android:textColor="@color/access_text_primary"
-                    app:strokeColor="@color/access_surface_border" />
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/access_surface_border"
+                    app:strokeWidth="1.5dp" />
             </LinearLayout>
 
             <ProgressBar
@@ -174,7 +185,8 @@
                 android:visibility="gone"
                 app:cardBackgroundColor="@color/access_banner_bg"
                 app:cardCornerRadius="@dimen/card_corner_radius"
-                app:strokeColor="@color/access_secondary"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/access_primary"
                 app:strokeWidth="1.5dp">
 
                 <LinearLayout
@@ -205,13 +217,14 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Extracted Text Card -->
+            <!-- Extracted Text Card (Stitch AI nested slate box inside white card) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 app:cardBackgroundColor="@color/access_surface"
                 app:cardCornerRadius="@dimen/card_corner_radius"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/access_surface_border"
                 app:strokeWidth="1.5dp">
 
@@ -227,36 +240,73 @@
                         android:accessibilityHeading="true"
                         android:text="@string/ocr_extracted_heading"
                         android:textColor="@color/access_text_primary"
-                        android:textSize="16sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/tvExtractedText"
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:accessibilityLiveRegion="polite"
-                        android:lineSpacingExtra="5dp"
-                        android:text="@string/ocr_empty_placeholder"
-                        android:textColor="@color/access_text_primary"
-                        android:textIsSelectable="true"
-                        android:textSize="18sp" />
+                        android:layout_marginTop="10dp"
+                        app:cardBackgroundColor="@color/access_banner_bg"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/access_surface_border"
+                        app:strokeWidth="1dp">
+
+                        <TextView
+                            android:id="@+id/tvExtractedText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityLiveRegion="polite"
+                            android:lineSpacingExtra="5dp"
+                            android:padding="14dp"
+                            android:text="@string/ocr_empty_placeholder"
+                            android:textColor="@color/access_text_primary"
+                            android:textIsSelectable="true"
+                            android:textSize="18sp" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCopyOcr"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:minHeight="48dp"
+                            android:text="@string/action_copy_text"
+                            android:textAllCaps="false"
+                            android:textColor="@color/access_text_primary"
+                            app:cornerRadius="12dp"
+                            app:icon="@drawable/ic_copy"
+                            app:iconTint="@color/access_text_primary"
+                            app:strokeColor="@color/access_surface_border"
+                            app:strokeWidth="1.5dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCloudOcrFallback"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:minHeight="48dp"
+                            android:contentDescription="@string/desc_cloud_ocr"
+                            android:text="@string/action_cloud_ocr_short"
+                            android:textAllCaps="false"
+                            android:textColor="@color/access_text_primary"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/access_surface_border"
+                            app:strokeWidth="1.5dp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- Cloud OCR fallback button -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCloudOcrFallback"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:minHeight="52dp"
-                android:contentDescription="@string/desc_cloud_ocr"
-                android:text="@string/action_cloud_ocr"
-                android:textAllCaps="false"
-                android:textColor="@color/access_text_primary"
-                app:strokeColor="@color/access_surface_border" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -267,7 +317,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:background="@color/access_surface"
-        android:elevation="6dp"
+        android:elevation="4dp"
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingTop="12dp"
@@ -283,7 +333,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:minHeight="58dp"
+            android:minHeight="56dp"
             android:contentDescription="@string/desc_summarize_ocr"
             android:text="@string/action_summarize_ocr"
             android:textSize="17sp" />
@@ -305,7 +355,9 @@
                 android:text="@string/action_repeat"
                 android:textAllCaps="false"
                 android:textColor="@color/access_text_primary"
-                app:strokeColor="@color/access_surface_border" />
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/access_surface_border"
+                app:strokeWidth="1.5dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOcrPauseResume"
@@ -319,7 +371,9 @@
                 android:text="@string/action_pause"
                 android:textAllCaps="false"
                 android:textColor="@color/access_text_primary"
-                app:strokeColor="@color/access_surface_border" />
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/access_surface_border"
+                app:strokeWidth="1.5dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOcrStop"
@@ -332,7 +386,9 @@
                 android:text="@string/action_stop"
                 android:textAllCaps="false"
                 android:textColor="@color/access_text_primary"
-                app:strokeColor="@color/access_surface_border" />
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/access_surface_border"
+                app:strokeWidth="1.5dp" />
         </LinearLayout>
     </LinearLayout>
 

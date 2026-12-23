@@ -4,6 +4,7 @@
     <string name="home_subtitle">सार्वभौमिक दृश्य सहायता</string>
     <string name="home_welcome_message">AccessAI में आपका स्वागत है। आप क्या करना चाहते हैं? कोई बटन दबाएं या बोलें बटन दबाकर कमांड दें।</string>
     <string name="phase_badge">v1.0 • SDG 10 दृश्य सहायक</string>
+    <string name="audio_on_badge">ऑडियो चालू</string>
 
     <string name="action_describe_surroundings">आसपास का वर्णन करें</string>
     <string name="desc_describe_surroundings">कैमरा खोलकर तस्वीर लें। AI विवरण फेज 4 में जुड़ेगा।</string>
@@ -130,6 +131,17 @@
     <string name="settings_connection_ok">सर्वर से जुड़ा। प्रदाता: %1$s। AI कुंजी कॉन्फ़िगर: %2$s।</string>
     <string name="settings_privacy_title">क्लाउड और गोपनीयता सूचना</string>
     <string name="settings_privacy_body">ML Kit OCR और इतिहास ऑफलाइन फोन पर काम करते हैं। दृश्य विवरण और Visual Q&amp;A के लिए तस्वीर अस्थायी रूप से आपके बैकएंड और AI सेवा पर भेजी जाती है।</string>
+
+    <string name="action_copy_text">कॉपी करें</string>
+    <string name="ocr_copied_to_clipboard">पढ़ा गया टेक्स्ट क्लिपबोर्ड पर कॉपी हो गया।</string>
+    <string name="action_cloud_ocr_short">क्लाउड OCR</string>
+    <string name="history_filter_all">सभी</string>
+    <string name="history_filter_scenes">दृश्य</string>
+    <string name="history_filter_text">टेक्स्ट</string>
+    <string name="settings_display_section">डिस्प्ले और कॉन्ट्रास्ट</string>
+    <string name="settings_speech_section">आवाज़ और ऑडियो</string>
+    <string name="settings_rate_slower">- धीमा</string>
+    <string name="settings_rate_faster">+ तेज़</string>
     <string name="gallery_cancelled">गैलरी चयन रद्द किया गया।</string>
     <string name="action_capture_image">तस्वीर लें</string>
     <string name="desc_capture_image">कैमरे से फोटो लें और विश्लेषण के लिए तैयार करें।</string>
