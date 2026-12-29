@@ -72,6 +72,21 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         }
     }
 
+    private val callPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val phone = caregiverPhone.trim()
+        if (phone.isEmpty()) return@registerForActivityResult
+        if (granted) {
+            placeDirectCall(phone)
+        } else {
+            val fallbackMsg = getString(R.string.caregiver_permission_fallback)
+            viewModel.showCustomStatus(fallbackMsg)
+            ttsManager.speak(fallbackMsg)
+            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -156,12 +171,6 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         }
         binding.btnIdentifyObjects.setOnClickListener {
             openCameraMode(CameraMode.IDENTIFY_OBJECTS, HomeAction.IDENTIFY_OBJECTS)
-        }
-        binding.btnAskQuestion.setOnClickListener {
-            openCameraMode(CameraMode.ASK_QUESTION, HomeAction.ASK_QUESTION)
-        }
-        binding.btnSmartAgent.setOnClickListener {
-            openCameraMode(CameraMode.SMART_AGENT, HomeAction.SMART_AGENT)
         }
         binding.btnIdentifyCurrency.setOnClickListener {
             openCameraMode(CameraMode.IDENTIFY_CURRENCY, HomeAction.IDENTIFY_CURRENCY)
@@ -381,11 +390,24 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             ttsManager.speak(msg)
             return
         }
+        val hasCallPermission = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CALL_PHONE,
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (hasCallPermission) {
+            placeDirectCall(phone)
+        } else {
+            callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
+        }
+    }
+
+    private fun placeDirectCall(phone: String) {
         val label = caregiverName.ifBlank { getString(R.string.caregiver_default_label) }
         val msg = getString(R.string.caregiver_dialing, label)
         viewModel.showCustomStatus(msg)
         ttsManager.speak(msg)
-        val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
-        startActivity(dialIntent)
+        val callIntent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$phone"))
+        startActivity(callIntent)
     }
 }

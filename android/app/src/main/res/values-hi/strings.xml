@@ -6,9 +6,9 @@
     <string name="phase_badge">v1.0 • SDG 10 दृश्य सहायक</string>
     <string name="audio_on_badge">ऑडियो चालू</string>
 
-    <string name="action_describe_surroundings">आसपास का वर्णन करें</string>
-    <string name="hero_describe_hint">कैमरा दिखाएं और आसपास का विवरण सुनें</string>
-    <string name="desc_describe_surroundings">कैमरा खोलकर तस्वीर लें। AI विवरण फेज 4 में जुड़ेगा।</string>
+    <string name="action_describe_surroundings">वर्णन करें और पूछें</string>
+    <string name="hero_describe_hint">तस्वीर लें, विवरण सुनें और आगे के प्रश्न पूछें</string>
+    <string name="desc_describe_surroundings">दृश्य का वर्णन सुनने और प्रश्न पूछने के लिए कैमरा खोलें।</string>
 
     <string name="action_read_text">टेक्स्ट पढ़ें</string>
     <string name="desc_read_text">कैमरा खोलकर दस्तावेज़ स्कैन करें। ML Kit OCR फेज 5 में जुड़ेगा।</string>
@@ -152,12 +152,13 @@
     <string name="desc_identify_currency">₹10, ₹20, ₹50, ₹100, ₹200, ₹500 के भारतीय नोट पहचानें।</string>
     <string name="status_currency_pending">भारतीय मुद्रा पहचान खुल रही है।</string>
 
-    <string name="action_call_caregiver">केयरगिवर कॉल</string>
-    <string name="desc_call_caregiver">सहेजे गए विश्वसनीय संपर्क को तुरंत डायल करें।</string>
-    <string name="status_call_caregiver">केयरगिवर नंबर जांचा जा रहा है।</string>
-    <string name="caregiver_default_label">केयरगिवर</string>
-    <string name="caregiver_not_configured">अभी कोई केयरगिवर नंबर सहेजा नहीं गया है। पहले सेटिंग्स में नंबर जोड़ें।</string>
-    <string name="caregiver_dialing">%1$s के लिए डायलर खुल रहा है।</string>
+    <string name="action_call_caregiver">आपातकालीन कॉल</string>
+    <string name="desc_call_caregiver">सहेजे गए आपातकालीन नंबर पर सीधे कॉल करें।</string>
+    <string name="status_call_caregiver">आपातकालीन नंबर जांचा जा रहा है।</string>
+    <string name="caregiver_default_label">आपातकालीन संपर्क</string>
+    <string name="caregiver_not_configured">अभी कोई आपातकालीन नंबर सहेजा नहीं गया है। पहले सेटिंग्स में नंबर जोड़ें।</string>
+    <string name="caregiver_dialing">%1$s को अभी कॉल किया जा रहा है।</string>
+    <string name="caregiver_permission_fallback">सीधे कॉल की अनुमति नहीं मिली। डायलर खोला जा रहा है।</string>
 
     <string name="action_flash_on">फ्लैश: चालू</string>
     <string name="action_flash_off">फ्लैश: बंद</string>

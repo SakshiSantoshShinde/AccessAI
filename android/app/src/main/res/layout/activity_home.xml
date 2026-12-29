@@ -86,7 +86,7 @@
                 android:id="@+id/cardStatus"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 app:cardBackgroundColor="@color/access_banner_bg"
                 app:cardCornerRadius="@dimen/card_corner_radius"
                 app:cardElevation="0dp"
@@ -98,32 +98,32 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:accessibilityLiveRegion="polite"
-                    android:lineSpacingExtra="2dp"
-                    android:padding="12dp"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="14dp"
                     android:text="@string/home_welcome_message"
                     android:textColor="@color/access_banner_text"
-                    android:textSize="14sp" />
+                    android:textSize="15sp" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Responsive Action Grid: 1 Hero + 4 symmetric 2-card rows -->
+            <!-- Responsive Action Grid: 1 Hero (Describe & Ask) + 3 symmetric 2-card rows -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <!-- Row 1: Full-Width Primary Hero Card -->
+                <!-- Row 1: Combined Describe Surroundings & Ask a Question Hero Card -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/btnDescribeSurroundings"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_weight="1.05"
+                    android:layout_weight="1.1"
                     android:clickable="true"
                     android:contentDescription="@string/desc_describe_surroundings"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground"
-                    android:minHeight="80dp"
+                    android:minHeight="92dp"
                     app:cardBackgroundColor="@color/access_primary"
                     app:cardCornerRadius="@dimen/card_corner_radius"
                     app:cardElevation="0dp">
@@ -133,14 +133,14 @@
                         android:layout_height="match_parent"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="18dp"
-                        android:paddingTop="12dp"
-                        android:paddingEnd="18dp"
-                        android:paddingBottom="12dp">
+                        android:paddingStart="20dp"
+                        android:paddingTop="14dp"
+                        android:paddingEnd="20dp"
+                        android:paddingBottom="14dp">
 
                         <ImageView
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_describe"
                             app:tint="@color/access_on_primary" />
@@ -148,7 +148,7 @@
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
+                            android:layout_marginStart="16dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
@@ -157,16 +157,16 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/action_describe_surroundings"
                                 android:textColor="@color/access_on_primary"
-                                android:textSize="19sp"
+                                android:textSize="20sp"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
+                                android:layout_marginTop="3dp"
                                 android:text="@string/hero_describe_hint"
                                 android:textColor="@color/access_on_primary"
-                                android:textSize="12sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -175,17 +175,17 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:layout_weight="1"
                     android:baselineAligned="false"
-                    android:minHeight="82dp"
+                    android:minHeight="96dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnReadText"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginEnd="5dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:contentDescription="@string/desc_read_text"
@@ -202,11 +202,11 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="10dp">
+                            android:padding="12dp">
 
                             <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_read_text"
                                 app:tint="@color/access_primary" />
@@ -214,11 +214,11 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="8dp"
                                 android:gravity="center"
                                 android:text="@string/action_read_text"
                                 android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
@@ -227,7 +227,7 @@
                         android:id="@+id/btnIdentifyObjects"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="5dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:contentDescription="@string/desc_identify_objects"
@@ -244,11 +244,11 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="10dp">
+                            android:padding="12dp">
 
                             <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_objects"
                                 app:tint="@color/access_primary" />
@@ -256,126 +256,31 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="8dp"
                                 android:gravity="center"
                                 android:text="@string/action_identify_objects"
                                 android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
-                <!-- Row 3: Ask a Question | Smart Agent -->
+                <!-- Row 3: Indian Currency | Emergency Call -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:layout_weight="1"
                     android:baselineAligned="false"
-                    android:minHeight="82dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/btnAskQuestion"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="5dp"
-                        android:layout_weight="1"
-                        android:clickable="true"
-                        android:contentDescription="@string/desc_ask_question"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        app:cardBackgroundColor="@color/access_surface"
-                        app:cardCornerRadius="@dimen/card_corner_radius"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/access_surface_border"
-                        app:strokeWidth="1.5dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:padding="10dp">
-
-                            <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_question"
-                                app:tint="@color/access_primary" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:gravity="center"
-                                android:text="@string/action_ask_question"
-                                android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/btnSmartAgent"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="5dp"
-                        android:layout_weight="1"
-                        android:clickable="true"
-                        android:contentDescription="@string/desc_smart_agent"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        app:cardBackgroundColor="@color/access_surface"
-                        app:cardCornerRadius="@dimen/card_corner_radius"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/access_primary"
-                        app:strokeWidth="1.5dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center"
-                            android:orientation="vertical"
-                            android:padding="10dp">
-
-                            <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_agent"
-                                app:tint="@color/access_primary" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
-                                android:gravity="center"
-                                android:text="@string/action_smart_agent"
-                                android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                </LinearLayout>
-
-                <!-- Row 4: Indian Currency | Call Caregiver -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="1"
-                    android:baselineAligned="false"
-                    android:minHeight="82dp"
+                    android:minHeight="96dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnIdentifyCurrency"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginEnd="5dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:contentDescription="@string/desc_identify_currency"
@@ -392,11 +297,11 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="10dp">
+                            android:padding="12dp">
 
                             <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_currency"
                                 app:tint="@color/access_primary" />
@@ -404,11 +309,11 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="8dp"
                                 android:gravity="center"
                                 android:text="@string/action_identify_currency"
                                 android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
@@ -417,7 +322,7 @@
                         android:id="@+id/btnCallCaregiver"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="5dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:contentDescription="@string/desc_call_caregiver"
@@ -434,11 +339,11 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="10dp">
+                            android:padding="12dp">
 
                             <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_call"
                                 app:tint="@color/access_accent" />
@@ -446,31 +351,31 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="8dp"
                                 android:gravity="center"
                                 android:text="@string/action_call_caregiver"
                                 android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
-                <!-- Row 5: History | Settings -->
+                <!-- Row 4: History | Settings -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:layout_weight="1"
                     android:baselineAligned="false"
-                    android:minHeight="82dp"
+                    android:minHeight="96dp"
                     android:orientation="horizontal">
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnHistory"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginEnd="5dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:contentDescription="@string/desc_history"
@@ -487,11 +392,11 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="10dp">
+                            android:padding="12dp">
 
                             <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_history"
                                 app:tint="@color/access_primary" />
@@ -499,11 +404,11 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="8dp"
                                 android:gravity="center"
                                 android:text="@string/action_history"
                                 android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
@@ -512,7 +417,7 @@
                         android:id="@+id/btnSettings"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_marginStart="5dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:contentDescription="@string/desc_settings"
@@ -529,11 +434,11 @@
                             android:layout_height="match_parent"
                             android:gravity="center"
                             android:orientation="vertical"
-                            android:padding="10dp">
+                            android:padding="12dp">
 
                             <ImageView
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
                                 android:importantForAccessibility="no"
                                 android:src="@drawable/ic_settings"
                                 app:tint="@color/access_primary" />
@@ -541,11 +446,11 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="6dp"
+                                android:layout_marginTop="8dp"
                                 android:gravity="center"
                                 android:text="@string/action_settings"
                                 android:textColor="@color/access_text_primary"
-                                android:textSize="15sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>

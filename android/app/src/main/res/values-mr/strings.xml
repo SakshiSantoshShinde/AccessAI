@@ -6,9 +6,9 @@
     <string name="phase_badge">v1.0 • SDG 10 दृश्य सहाय्यक</string>
     <string name="audio_on_badge">ऑडिओ सुरू</string>
 
-    <string name="action_describe_surroundings">परिसराचे वर्णन करा</string>
-    <string name="hero_describe_hint">कॅमेरा दाखवा आणि सभोवतालचे वर्णन ऐका</string>
-    <string name="desc_describe_surroundings">कॅमेरा उघडून फोटो काढा. AI वर्णन फेज 4 मध्ये जोडले जाईल.</string>
+    <string name="action_describe_surroundings">वर्णन करा आणि विचारा</string>
+    <string name="hero_describe_hint">फोटो काढा, वर्णन ऐका आणि पुढील प्रश्न विचारा</string>
+    <string name="desc_describe_surroundings">परिसराचे वर्णन ऐकण्यासाठी आणि प्रश्न विचारण्यासाठी कॅमेरा उघडा.</string>
 
     <string name="action_read_text">मजकूर वाचा</string>
     <string name="desc_read_text">कॅमेरा उघडून मजकूर स्कॅन करा. ML Kit OCR फेज 5 मध्ये जोडले जाईल.</string>
@@ -152,12 +152,13 @@
     <string name="desc_identify_currency">₹10, ₹20, ₹50, ₹100, ₹200, ₹500 च्या नोटा ओळखा.</string>
     <string name="status_currency_pending">भारतीय चलन ओळख उघडत आहे.</string>
 
-    <string name="action_call_caregiver">मदतनीस कॉल</string>
-    <string name="desc_call_caregiver">जतन केलेल्या विश्वासू नंबरवर त्वरित कॉल करा.</string>
-    <string name="status_call_caregiver">जतन केलेला नंबर तपासत आहे.</string>
-    <string name="caregiver_default_label">मदतनीस</string>
-    <string name="caregiver_not_configured">अद्याप नंबर जतन केलेला नाही. प्रथम सेटिंग्जमध्ये नंबर जतन करा.</string>
-    <string name="caregiver_dialing">%1$s साठी डायलर उघडत आहे.</string>
+    <string name="action_call_caregiver">आपत्कालीन कॉल</string>
+    <string name="desc_call_caregiver">जतन केलेल्या आपत्कालीन नंबरवर थेट कॉल करा.</string>
+    <string name="status_call_caregiver">आपत्कालीन नंबर तपासत आहे.</string>
+    <string name="caregiver_default_label">आपत्कालीन संपर्क</string>
+    <string name="caregiver_not_configured">अद्याप आपत्कालीन नंबर जतन केलेला नाही. प्रथम सेटिंग्जमध्ये नंबर जतन करा.</string>
+    <string name="caregiver_dialing">%1$s ला आता कॉल केला जात आहे.</string>
+    <string name="caregiver_permission_fallback">थेट कॉल परवानगी मिळाली नाही. डायलर उघडत आहे.</string>
 
     <string name="action_flash_on">फ्लॅश: सुरू</string>
     <string name="action_flash_off">फ्लॅश: बंद</string>

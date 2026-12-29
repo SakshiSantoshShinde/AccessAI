@@ -696,7 +696,21 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             VoiceCommand.DESCRIBE_SURROUNDINGS -> switchMode(CameraMode.DESCRIBE_SURROUNDINGS)
             VoiceCommand.READ_TEXT -> switchMode(CameraMode.READ_TEXT)
             VoiceCommand.IDENTIFY_OBJECTS -> switchMode(CameraMode.IDENTIFY_OBJECTS)
-            VoiceCommand.ASK_QUESTION -> switchMode(CameraMode.ASK_QUESTION)
+            VoiceCommand.ASK_QUESTION -> {
+                val capturedPath = viewModel.uiState.value.capturedPreviewPath
+                if (!capturedPath.isNullOrBlank()) {
+                    ttsManager.stop()
+                    startActivity(
+                        VqaActivity.createIntent(
+                            context = this,
+                            imagePath = capturedPath,
+                            initialContext = viewModel.uiState.value.statusText,
+                        ),
+                    )
+                } else {
+                    switchMode(CameraMode.ASK_QUESTION)
+                }
+            }
             VoiceCommand.SMART_AGENT -> switchMode(CameraMode.SMART_AGENT)
             VoiceCommand.IDENTIFY_CURRENCY -> switchMode(CameraMode.IDENTIFY_CURRENCY)
             VoiceCommand.FLASH_ON -> setFlashEnabled(true)
