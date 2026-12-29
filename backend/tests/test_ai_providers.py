@@ -39,6 +39,9 @@ class FakeVisionProvider(VisionProvider):
     async def summarize_text(self, text: str, language: str) -> ProviderTextResult:
         return ProviderTextResult(text=self.text, provider=self.provider_name, model=self.model_name)
 
+    async def identify_currency_json(self, image: PreparedImage, language: str) -> ProviderTextResult:
+        return ProviderTextResult(text=self.text, provider=self.provider_name, model=self.model_name)
+
 
 def _sample_image() -> PreparedImage:
     return PreparedImage(

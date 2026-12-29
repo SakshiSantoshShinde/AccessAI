@@ -8,6 +8,7 @@ from app.config import Settings, get_settings
 from app.schemas.visual import (
     AskResponse,
     ConversationTurn,
+    CurrencyResponse,
     DescribeResponse,
     ObjectsResponse,
     SupportedLanguage,
@@ -78,3 +79,14 @@ async def ask_about_image(
         history=turns,
         language=_normalize_language(language),
     )
+
+
+@router.post("/currency", response_model=CurrencyResponse)
+async def identify_indian_currency(
+    image: Annotated[UploadFile, File(description="JPEG, PNG, or WEBP image")],
+    language: Annotated[str, Form()] = "en",
+    settings: Settings = Depends(get_settings),
+) -> CurrencyResponse:
+    prepared = await validate_and_prepare_image(image, settings)
+    service = AiService(settings)
+    return await service.identify_currency(prepared, _normalize_language(language))

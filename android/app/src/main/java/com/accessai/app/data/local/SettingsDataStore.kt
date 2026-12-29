@@ -33,6 +33,8 @@ class SettingsDataStore(context: Context) {
             handsFreeVoiceEnabled = prefs[KEY_HANDS_FREE_VOICE] ?: true,
             backendBaseUrl = prefs[KEY_BACKEND_URL]?.takeIf { it.isNotBlank() }
                 ?: BuildConfig.DEFAULT_BACKEND_URL,
+            caregiverName = prefs[KEY_CAREGIVER_NAME] ?: "",
+            caregiverPhone = prefs[KEY_CAREGIVER_PHONE] ?: "",
         )
     }
 
@@ -67,6 +69,13 @@ class SettingsDataStore(context: Context) {
         appContext.settingsDataStore.edit { it[KEY_BACKEND_URL] = cleaned }
     }
 
+    suspend fun setCaregiverContact(name: String, phone: String) {
+        appContext.settingsDataStore.edit {
+            it[KEY_CAREGIVER_NAME] = name.trim()
+            it[KEY_CAREGIVER_PHONE] = phone.trim()
+        }
+    }
+
     companion object {
         private val KEY_LANGUAGE = stringPreferencesKey("language_code")
         private val KEY_SPEECH_RATE = floatPreferencesKey("speech_rate")
@@ -75,6 +84,8 @@ class SettingsDataStore(context: Context) {
         private val KEY_SAVE_HISTORY = booleanPreferencesKey("save_history_enabled")
         private val KEY_HANDS_FREE_VOICE = booleanPreferencesKey("hands_free_voice_enabled")
         private val KEY_BACKEND_URL = stringPreferencesKey("backend_base_url")
+        private val KEY_CAREGIVER_NAME = stringPreferencesKey("caregiver_name")
+        private val KEY_CAREGIVER_PHONE = stringPreferencesKey("caregiver_phone")
 
         fun normalizeLanguage(code: String): String {
             val lower = code.trim().lowercase()

@@ -131,3 +131,10 @@ class GeminiVisionProvider(VisionProvider):
         language: SupportedLanguage,
     ) -> ProviderTextResult:
         return await self._run(prompts.build_summarize_prompt(text, language), None)
+
+    async def identify_currency_json(
+        self,
+        image: PreparedImage,
+        language: SupportedLanguage,
+    ) -> ProviderTextResult:
+        return await self._run(prompts.build_currency_prompt(language), image.jpeg_bytes)

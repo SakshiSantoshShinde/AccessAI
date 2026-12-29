@@ -3,8 +3,6 @@ package com.accessai.app.voice
 /**
  * Deterministic parser converting recognized speech into a [VoiceCommand].
  * Supports English plus common Hindi and Marathi command phrases.
- *
- * Kept pure Kotlin (no Android framework references) so it is fast and unit-testable.
  */
 object VoiceCommandParser {
 
@@ -41,6 +39,25 @@ object VoiceCommandParser {
 
             matchesAny(
                 normalized,
+                "flash on", "torch on", "light on", "turn on flash", "turn on light",
+                "फ्लैश चालू", "लाइट चालू", "फ्लॅश सुरू", "टॉर्च चालू",
+            ) -> VoiceCommand.FLASH_ON
+
+            matchesAny(
+                normalized,
+                "flash off", "torch off", "light off", "turn off flash", "turn off light",
+                "फ्लैश बंद", "लाइट बंद", "फ्लॅश बंद करा", "टॉर्च बंद",
+            ) -> VoiceCommand.FLASH_OFF
+
+            matchesAny(
+                normalized,
+                "call caregiver", "call emergency", "call contact", "call family",
+                "emergency call", "dial caregiver",
+                "केयरगिवर को कॉल", "आपातकालीन कॉल", "मदद कॉल", "फॅमिली कॉल",
+            ) -> VoiceCommand.CALL_CAREGIVER
+
+            matchesAny(
+                normalized,
                 "help", "commands", "what can i say", "instructions",
                 "सहायता", "मदद", "मदत",
             ) -> VoiceCommand.HELP
@@ -51,6 +68,19 @@ object VoiceCommandParser {
                 "take a picture", "click", "snap", "shoot", "photo",
                 "कैप्चर", "फोटो", "तस्वीर", "काढा", "क्लिक",
             ) -> VoiceCommand.CAPTURE
+
+            matchesAny(
+                normalized,
+                "currency", "identify currency", "check currency", "money",
+                "rupee", "rupees", "cash", "note", "notes",
+                "नोट", "रुपये", "पैसे", "चलन",
+            ) -> VoiceCommand.IDENTIFY_CURRENCY
+
+            matchesAny(
+                normalized,
+                "smart agent", "smart assist", "agentic", "agent", "auto assist",
+                "स्मार्ट एजेंट", "एजेंट", "स्मार्ट मदतनीस",
+            ) -> VoiceCommand.SMART_AGENT
 
             matchesAny(
                 normalized,

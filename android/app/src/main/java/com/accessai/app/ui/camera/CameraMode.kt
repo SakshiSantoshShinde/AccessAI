@@ -5,7 +5,6 @@ import com.accessai.app.R
 
 /**
  * Defines which workflow opened [CameraActivity].
- * Phases 3-5 will route captured images to the matching backend endpoint or ML Kit OCR.
  */
 enum class CameraMode(
     @param:StringRes val titleRes: Int,
@@ -14,6 +13,8 @@ enum class CameraMode(
     READ_TEXT(R.string.action_read_text),
     IDENTIFY_OBJECTS(R.string.action_identify_objects),
     ASK_QUESTION(R.string.action_ask_question),
+    SMART_AGENT(R.string.action_smart_agent),
+    IDENTIFY_CURRENCY(R.string.action_identify_currency),
     ;
 
     companion object {

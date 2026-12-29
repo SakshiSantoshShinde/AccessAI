@@ -3,6 +3,7 @@ package com.accessai.app.ui.home
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -52,6 +53,8 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private var activeLanguageTag = "en-US"
     private var handsFreeEnabled = true
     private var askedStartupMicPermission = false
+    private var caregiverName = ""
+    private var caregiverPhone = ""
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -157,6 +160,15 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         binding.btnAskQuestion.setOnClickListener {
             openCameraMode(CameraMode.ASK_QUESTION, HomeAction.ASK_QUESTION)
         }
+        binding.btnSmartAgent.setOnClickListener {
+            openCameraMode(CameraMode.SMART_AGENT, HomeAction.SMART_AGENT)
+        }
+        binding.btnIdentifyCurrency.setOnClickListener {
+            openCameraMode(CameraMode.IDENTIFY_CURRENCY, HomeAction.IDENTIFY_CURRENCY)
+        }
+        binding.btnCallCaregiver.setOnClickListener {
+            callCaregiver()
+        }
         binding.btnHistory.setOnClickListener {
             ttsManager.stop()
             startActivity(Intent(this, HistoryActivity::class.java))
@@ -164,9 +176,6 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         binding.btnSettings.setOnClickListener {
             ttsManager.stop()
             startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        binding.btnHelp.setOnClickListener {
-            selectAndSpeak(HomeAction.HELP)
         }
 
         binding.btnRepeat.setOnClickListener {
@@ -280,6 +289,8 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     val locale = AccessibilityHelper.localeForCode(settings.languageCode)
                     ttsManager.setLanguage(locale)
                     activeLanguageTag = locale.toLanguageTag()
+                    caregiverName = settings.caregiverName
+                    caregiverPhone = settings.caregiverPhone
                     handsFreeEnabled = settings.handsFreeVoiceEnabled
                     speechManager.setContinuousMode(
                         enabled = handsFreeEnabled && hasMicPermission(),
@@ -326,6 +337,18 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 openCameraMode(CameraMode.IDENTIFY_OBJECTS, HomeAction.IDENTIFY_OBJECTS)
             VoiceCommand.ASK_QUESTION ->
                 openCameraMode(CameraMode.ASK_QUESTION, HomeAction.ASK_QUESTION)
+            VoiceCommand.SMART_AGENT ->
+                openCameraMode(CameraMode.SMART_AGENT, HomeAction.SMART_AGENT)
+            VoiceCommand.IDENTIFY_CURRENCY ->
+                openCameraMode(CameraMode.IDENTIFY_CURRENCY, HomeAction.IDENTIFY_CURRENCY)
+            VoiceCommand.CALL_CAREGIVER -> callCaregiver()
+            VoiceCommand.FLASH_ON,
+            VoiceCommand.FLASH_OFF,
+            -> {
+                val msg = getString(R.string.voice_flash_open_camera_first)
+                viewModel.showCustomStatus(msg)
+                ttsManager.speak(msg)
+            }
             VoiceCommand.REPEAT -> ttsManager.repeat()
             VoiceCommand.STOP -> {
                 ttsManager.stop()
@@ -348,5 +371,21 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 ttsManager.speak(msg)
             }
         }
+    }
+
+    private fun callCaregiver() {
+        val phone = caregiverPhone.trim()
+        if (phone.isEmpty()) {
+            val msg = getString(R.string.caregiver_not_configured)
+            viewModel.showCustomStatus(msg)
+            ttsManager.speak(msg)
+            return
+        }
+        val label = caregiverName.ifBlank { getString(R.string.caregiver_default_label) }
+        val msg = getString(R.string.caregiver_dialing, label)
+        viewModel.showCustomStatus(msg)
+        ttsManager.speak(msg)
+        val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))
+        startActivity(dialIntent)
     }
 }

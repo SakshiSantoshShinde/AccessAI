@@ -2,8 +2,10 @@ package com.accessai.app.data.repository
 
 import com.accessai.app.BuildConfig
 import com.accessai.app.data.remote.AccessAiApiService
+import com.accessai.app.data.remote.AgentAssistResponseDto
 import com.accessai.app.data.remote.ApiResult
 import com.accessai.app.data.remote.AskResponseDto
+import com.accessai.app.data.remote.CurrencyResponseDto
 import com.accessai.app.data.remote.DescribeResponseDto
 import com.accessai.app.data.remote.ErrorResponseDto
 import com.accessai.app.data.remote.HealthResponseDto
@@ -87,6 +89,28 @@ class VisionRepository(
         language: String = "en",
     ): ApiResult<SummarizeResponseDto> = safeCall {
         api().summarizeText(SummarizeRequestDto(text = text, language = language))
+    }
+
+    suspend fun identifyCurrency(
+        imageFile: File,
+        language: String = "en",
+    ): ApiResult<CurrencyResponseDto> = safeCall {
+        api().identifyCurrency(
+            image = imageFile.toImagePart(),
+            language = language.toPlainPart(),
+        )
+    }
+
+    suspend fun agenticAssist(
+        imageFile: File,
+        goal: String = "Inspect image quality first, then read labels, identify currency, or describe key objects.",
+        language: String = "en",
+    ): ApiResult<AgentAssistResponseDto> = safeCall {
+        api().agenticAssist(
+            image = imageFile.toImagePart(),
+            goal = goal.toPlainPart(),
+            language = language.toPlainPart(),
+        )
     }
 
     private suspend fun <T> safeCall(block: suspend () -> Response<T>): ApiResult<T> {

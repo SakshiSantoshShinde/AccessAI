@@ -90,6 +90,8 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 | `POST` | `/api/visual/describe` | Scene description (`image`, `language`) |
 | `POST` | `/api/visual/objects` | Structured object list + approximate positions (`image`, `language`) |
 | `POST` | `/api/visual/ask` | Contextual VQA (`image`, `question`, `history` JSON, `language`) |
+| `POST` | `/api/visual/currency` | Indian Rupee note identifier (`₹10`–`₹500`, anti-guessing safety prompt) |
+| `POST` | `/api/agent/assist` | Agentic AI multi-tool planner (`check_image_quality` + vision tools + trace) |
 | `POST` | `/api/ocr/read` | Optional cloud VLM OCR fallback (`image`, `language`) |
 | `POST` | `/api/ocr/summarize` | Concise spoken summary of extracted text (`text`, `language`) |
 

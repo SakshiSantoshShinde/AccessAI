@@ -8,12 +8,14 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
@@ -70,6 +72,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private var imageCapture: ImageCapture? = null
     private var cameraProvider: ProcessCameraProvider? = null
+    private var boundCamera: Camera? = null
     private var pendingVoiceStartRunnable: Runnable? = null
 
     private val cameraPermissionLauncher = registerForActivityResult(
@@ -214,6 +217,10 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             )
         }
 
+        binding.btnFlash.setOnClickListener {
+            setFlashEnabled(!viewModel.uiState.value.isFlashOn)
+        }
+
         binding.btnCameraVoice.setOnClickListener {
             if (viewModel.uiState.value.isListening) {
                 speechManager.stopListening()
@@ -287,6 +294,18 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                         binding.btnCapture.contentDescription = getString(R.string.desc_capture_image)
                     }
 
+                    binding.btnFlash.text = if (state.isFlashOn) {
+                        getString(R.string.action_flash_on)
+                    } else {
+                        getString(R.string.action_flash_off)
+                    }
+                    binding.tvAgentTrace.visibility = if (state.agentTraceText.isNotBlank()) {
+                        View.VISIBLE
+                    } else {
+                        View.GONE
+                    }
+                    binding.tvAgentTrace.text = state.agentTraceText
+
                     binding.btnCapture.isEnabled = !state.isProcessing && (state.hasCapturedImage || state.isCameraReady)
                     binding.btnCameraVoice.text = if (state.isListening) {
                         getString(R.string.action_listening)
@@ -337,12 +356,13 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 imageCapture = capture
 
                 provider.unbindAll()
-                provider.bindToLifecycle(
+                boundCamera = provider.bindToLifecycle(
                     this,
                     CameraSelector.DEFAULT_BACK_CAMERA,
                     preview,
                     capture,
                 )
+                viewModel.onFlashChanged(false)
 
                 val readyMessage = getString(
                     R.string.camera_ready_prompt,
@@ -441,6 +461,8 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 }
                 CameraMode.DESCRIBE_SURROUNDINGS,
                 CameraMode.IDENTIFY_OBJECTS,
+                CameraMode.SMART_AGENT,
+                CameraMode.IDENTIFY_CURRENCY,
                 -> uploadCapturedImageToBackend()
             }
         }.onFailure { err ->
@@ -574,6 +596,41 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     }
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
+                CameraMode.IDENTIFY_CURRENCY -> when (
+                    val res = app.visionRepository.identifyCurrency(file, language)
+                ) {
+                    is ApiResult.Success -> {
+                        app.historyRepository.saveIfEnabled(
+                            mode = state.mode.name,
+                            title = getString(state.mode.titleRes),
+                            content = res.data.summary,
+                            languageCode = language,
+                        )
+                        getString(R.string.camera_upload_success, res.data.summary)
+                    }
+                    is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
+                }
+                CameraMode.SMART_AGENT -> when (
+                    val res = app.visionRepository.agenticAssist(
+                        imageFile = file,
+                        language = language,
+                    )
+                ) {
+                    is ApiResult.Success -> {
+                        val trace = res.data.agentSteps.joinToString(separator = "\n") { step ->
+                            "Step ${step.stepNumber}: ${step.toolName} — ${step.summary} (${step.durationMs}ms)"
+                        }
+                        viewModel.onAgentTraceReady(trace)
+                        app.historyRepository.saveIfEnabled(
+                            mode = state.mode.name,
+                            title = getString(state.mode.titleRes),
+                            content = res.data.finalAnswer,
+                            languageCode = language,
+                        )
+                        getString(R.string.camera_upload_success, res.data.finalAnswer)
+                    }
+                    is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
+                }
             }
             viewModel.onProcessingFailed(outcomeMessage)
             ttsManager.speak(outcomeMessage)
@@ -640,12 +697,47 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             VoiceCommand.READ_TEXT -> switchMode(CameraMode.READ_TEXT)
             VoiceCommand.IDENTIFY_OBJECTS -> switchMode(CameraMode.IDENTIFY_OBJECTS)
             VoiceCommand.ASK_QUESTION -> switchMode(CameraMode.ASK_QUESTION)
+            VoiceCommand.SMART_AGENT -> switchMode(CameraMode.SMART_AGENT)
+            VoiceCommand.IDENTIFY_CURRENCY -> switchMode(CameraMode.IDENTIFY_CURRENCY)
+            VoiceCommand.FLASH_ON -> setFlashEnabled(true)
+            VoiceCommand.FLASH_OFF -> setFlashEnabled(false)
+            VoiceCommand.CALL_CAREGIVER -> {
+                val msg = getString(R.string.camera_go_back_to_call)
+                viewModel.updateStatus(msg)
+                ttsManager.speak(msg)
+            }
             VoiceCommand.UNKNOWN -> {
                 val msg = getString(R.string.voice_unknown_command, rawText)
                 viewModel.updateStatus(msg)
                 ttsManager.speak(msg)
             }
         }
+    }
+
+    private fun setFlashEnabled(enabled: Boolean) {
+        val cam = boundCamera
+        if (cam == null || !cam.cameraInfo.hasFlashUnit()) {
+            val msg = getString(R.string.flash_unavailable)
+            viewModel.updateStatus(msg)
+            ttsManager.speak(msg)
+            return
+        }
+        cam.cameraControl.enableTorch(enabled)
+        viewModel.onFlashChanged(enabled)
+        val msg = getString(if (enabled) R.string.flash_turned_on else R.string.flash_turned_off)
+        viewModel.updateStatus(msg)
+        ttsManager.speak(msg)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            val state = viewModel.uiState.value
+            if (!state.hasCapturedImage && state.isCameraReady && !state.isProcessing) {
+                capturePhoto()
+                return true
+            }
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     private fun switchMode(mode: CameraMode) {

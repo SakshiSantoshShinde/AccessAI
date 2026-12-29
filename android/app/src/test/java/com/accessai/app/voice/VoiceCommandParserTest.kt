@@ -17,6 +17,11 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommand.STOP, VoiceCommandParser.parse("Stop"))
         assertEquals(VoiceCommand.HELP, VoiceCommandParser.parse("Help"))
         assertEquals(VoiceCommand.GO_BACK, VoiceCommandParser.parse("Go back"))
+        assertEquals(VoiceCommand.SMART_AGENT, VoiceCommandParser.parse("Smart agent"))
+        assertEquals(VoiceCommand.IDENTIFY_CURRENCY, VoiceCommandParser.parse("Identify currency"))
+        assertEquals(VoiceCommand.FLASH_ON, VoiceCommandParser.parse("Flash on"))
+        assertEquals(VoiceCommand.FLASH_OFF, VoiceCommandParser.parse("Flash off"))
+        assertEquals(VoiceCommand.CALL_CAREGIVER, VoiceCommandParser.parse("Call caregiver"))
     }
 
     @Test

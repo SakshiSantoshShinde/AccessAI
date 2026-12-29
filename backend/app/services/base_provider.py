@@ -54,3 +54,10 @@ class VisionProvider(ABC):
         text: str,
         language: SupportedLanguage,
     ) -> ProviderTextResult: ...
+
+    @abstractmethod
+    async def identify_currency_json(
+        self,
+        image: PreparedImage,
+        language: SupportedLanguage,
+    ) -> ProviderTextResult: ...

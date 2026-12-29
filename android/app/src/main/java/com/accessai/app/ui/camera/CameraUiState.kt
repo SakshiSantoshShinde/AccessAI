@@ -12,6 +12,8 @@ data class CameraUiState(
     val isListening: Boolean = false,
     val isSpeaking: Boolean = false,
     val isPaused: Boolean = false,
+    val isFlashOn: Boolean = false,
+    val agentTraceText: String = "",
     val capturedPreviewPath: String? = null,
     val capturedWidth: Int = 0,
     val capturedHeight: Int = 0,

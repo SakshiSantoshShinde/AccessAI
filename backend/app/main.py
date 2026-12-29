@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
+from app.routes.agent import router as agent_router
 from app.routes.health import router as health_router
 from app.routes.ocr import router as ocr_router
 from app.routes.visual import router as visual_router
@@ -77,6 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(visual_router)
     app.include_router(ocr_router)
+    app.include_router(agent_router)
 
     @app.get("/", tags=["Root"])
     async def root() -> dict[str, str]:

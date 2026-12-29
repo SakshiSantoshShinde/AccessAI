@@ -141,11 +141,22 @@
             android:id="@+id/tvCaptureMeta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="6dp"
             android:gravity="center"
             android:textColor="@color/access_text_secondary"
             android:textSize="13sp"
             android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvAgentTrace"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_pill_chip"
+            android:padding="10dp"
+            android:textColor="@color/access_text_primary"
+            android:textSize="12sp"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
@@ -197,35 +208,54 @@
                 style="@style/Widget.AccessAI.ActionButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
+                android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/desc_choose_gallery"
                 android:gravity="center"
-                android:minHeight="54dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
+                android:minHeight="52dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:text="@string/action_gallery"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 app:icon="@drawable/ic_gallery"
                 app:iconGravity="textStart"
-                app:iconPadding="8dp" />
+                app:iconPadding="6dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFlash"
+                style="@style/Widget.AccessAI.ActionButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/desc_flash_toggle"
+                android:gravity="center"
+                android:minHeight="52dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/action_flash_off"
+                android:textSize="14sp"
+                app:icon="@drawable/ic_flash"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCameraVoice"
                 style="@style/Widget.AccessAI.VoiceBarButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="4dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/desc_voice_command"
-                android:minHeight="54dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
+                android:minHeight="52dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
                 android:text="@string/action_voice_short"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 app:icon="@drawable/ic_mic"
                 app:iconGravity="textStart"
-                app:iconPadding="8dp" />
+                app:iconPadding="6dp" />
         </LinearLayout>
 
         <LinearLayout

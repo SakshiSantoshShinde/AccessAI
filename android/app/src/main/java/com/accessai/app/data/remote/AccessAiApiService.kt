@@ -51,4 +51,19 @@ interface AccessAiApiService {
     suspend fun summarizeText(
         @Body request: SummarizeRequestDto,
     ): Response<SummarizeResponseDto>
+
+    @Multipart
+    @POST("api/visual/currency")
+    suspend fun identifyCurrency(
+        @Part image: MultipartBody.Part,
+        @Part("language") language: RequestBody,
+    ): Response<CurrencyResponseDto>
+
+    @Multipart
+    @POST("api/agent/assist")
+    suspend fun agenticAssist(
+        @Part image: MultipartBody.Part,
+        @Part("goal") goal: RequestBody,
+        @Part("language") language: RequestBody,
+    ): Response<AgentAssistResponseDto>
 }

@@ -88,10 +88,19 @@ class CameraViewModel : ViewModel() {
                 capturedWidth = 0,
                 capturedHeight = 0,
                 capturedSizeKb = 0L,
+                agentTraceText = "",
                 isProcessing = false,
                 statusText = readyMessage,
             )
         }
+    }
+
+    fun onAgentTraceReady(trace: String) {
+        _uiState.update { it.copy(agentTraceText = trace) }
+    }
+
+    fun onFlashChanged(enabled: Boolean) {
+        _uiState.update { it.copy(isFlashOn = enabled) }
     }
 
     fun onListeningChanged(listening: Boolean) {

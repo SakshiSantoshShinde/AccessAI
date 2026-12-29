@@ -143,6 +143,37 @@
     <string name="settings_speech_section">आवाज़ और ऑडियो</string>
     <string name="settings_rate_slower">- धीमा</string>
     <string name="settings_rate_faster">+ तेज़</string>
+
+    <string name="action_smart_agent">स्मार्ट एजेंट</string>
+    <string name="desc_smart_agent">स्मार्ट AI एजेंट जो फोटो की गुणवत्ता जांचकर टेक्स्ट, वस्तु या नोट पहचानता है।</string>
+    <string name="status_smart_agent_pending">स्मार्ट एजेंट खुल रहा है।</string>
+
+    <string name="action_identify_currency">भारतीय नोट</string>
+    <string name="desc_identify_currency">₹10, ₹20, ₹50, ₹100, ₹200, ₹500 के भारतीय नोट पहचानें।</string>
+    <string name="status_currency_pending">भारतीय मुद्रा पहचान खुल रही है।</string>
+
+    <string name="action_call_caregiver">केयरगिवर कॉल</string>
+    <string name="desc_call_caregiver">सहेजे गए विश्वसनीय संपर्क को तुरंत डायल करें।</string>
+    <string name="status_call_caregiver">केयरगिवर नंबर जांचा जा रहा है।</string>
+    <string name="caregiver_default_label">केयरगिवर</string>
+    <string name="caregiver_not_configured">अभी कोई केयरगिवर नंबर सहेजा नहीं गया है। पहले सेटिंग्स में नंबर जोड़ें।</string>
+    <string name="caregiver_dialing">%1$s के लिए डायलर खुल रहा है।</string>
+
+    <string name="action_flash_on">फ्लैश: चालू</string>
+    <string name="action_flash_off">फ्लैश: बंद</string>
+    <string name="desc_flash_toggle">कैमरा फ्लैशलाइट चालू या बंद करें।</string>
+    <string name="flash_turned_on">फ्लैशलाइट चालू हो गई।</string>
+    <string name="flash_turned_off">फ्लैशलाइट बंद हो गई।</string>
+    <string name="flash_unavailable">इस कैमरे पर फ्लैशलाइट उपलब्ध नहीं है।</string>
+    <string name="voice_flash_open_camera_first">पहले कैमरा खोलें, फिर फ्लैश चालू या फ्लैश बंद बोलें।</string>
+    <string name="camera_go_back_to_call">होम पर जाने के लिए वापस बोलें, फिर केयरगिवर को कॉल करें।</string>
+
+    <string name="settings_caregiver_heading">आपातकालीन / केयरगिवर संपर्क</string>
+    <string name="settings_caregiver_name_hint">नाम (जैसे माँ, भाई)</string>
+    <string name="settings_caregiver_phone_hint">फोन नंबर</string>
+    <string name="settings_save_caregiver">संपर्क सहेजें</string>
+    <string name="settings_caregiver_phone_required">कृपया पहले फोन नंबर दर्ज करें।</string>
+    <string name="settings_caregiver_saved">%1$s का संपर्क सहेजा गया।</string>
     <string name="gallery_cancelled">गैलरी चयन रद्द किया गया।</string>
     <string name="action_capture_image">तस्वीर लें</string>
     <string name="desc_capture_image">कैमरे से फोटो लें और विश्लेषण के लिए तैयार करें।</string>

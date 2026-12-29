@@ -40,8 +40,10 @@ FastAPI Backend (Python 3.13)
 3. **Why Hybrid On-Device OCR + Cloud VLM?**
    Google ML Kit Text Recognition v2 runs offline, supports both Latin (English) and Devanagari (Hindi/Marathi) scripts, and reads printed text verbatim with lower hallucination risk. Cloud VLMs handle open-ended scene understanding, spatial relationships, charts, and multi-turn visual Q&A.
 4. **Why no custom model training?**
-   Pretrained Vision-Language Models + ML Kit v2 outperform small custom-trained models for a universal assistant and keep the project focused on reliable accessibility engineering.
-5. **Why stateless VQA (`history` JSON sent per request)?**
+   Pretrained Vision-Language Models and ML Kit v2 outperform small custom-trained models for a universal assistant and keep the project focused on reliable accessibility engineering.
+5. **How does Agentic Smart Assist work at \$0 cost?**
+   `POST /api/agent/assist` uses native Gemini tool calling (`max_steps = 3`) with a local Pillow `check_image_quality` tool (brightness, contrast, sharpness) plus modular vision tools (`read_visible_text`, `detect_objects_layout`, `identify_indian_currency`, `summarize_for_speech`), returning a live `agent_steps` reasoning trace alongside the final spoken response.
+6. **Why stateless VQA (`history` JSON sent per request)?**
    Render's free tier has an ephemeral filesystem and spins down after inactivity. Sending the last 6 Q&A turns from Android keeps the backend 100% stateless and scalable.
 6. **Privacy & Responsible AI by design:**
    - Uploaded images exist only in memory during the backend request and are never written to disk.

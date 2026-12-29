@@ -7,6 +7,7 @@ from app.schemas.ocr import OcrResponse, SummarizeResponse
 from app.schemas.visual import (
     AskResponse,
     ConversationTurn,
+    CurrencyResponse,
     DescribeResponse,
     DetectedObject,
     ObjectsResponse,
@@ -110,6 +111,27 @@ def _parse_objects_payload(raw_text: str) -> tuple[str, list[DetectedObject]]:
     return summary, objects
 
 
+def _parse_currency_payload(raw_text: str) -> tuple[str, str, str]:
+    """Extracts denomination, confidence_note, and summary from currency JSON."""
+    cleaned = raw_text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(.*?)```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        cleaned = fence_match.group(1).strip()
+
+    try:
+        parsed = json.loads(cleaned)
+    except json.JSONDecodeError:
+        return "uncertain", "uncertain", raw_text.strip()
+
+    if not isinstance(parsed, dict):
+        return "uncertain", "uncertain", raw_text.strip()
+
+    denomination = str(parsed.get("denomination") or "uncertain").strip()
+    confidence_note = str(parsed.get("confidence_note") or "uncertain").strip()
+    summary = str(parsed.get("summary") or raw_text.strip()).strip()
+    return denomination, confidence_note, summary
+
+
 class AiService:
     """Orchestrates visual understanding, VQA, cloud OCR fallback, and summarization."""
 
@@ -209,4 +231,24 @@ class AiService:
             provider=result.provider,
             model=result.model,
             latency_ms=_elapsed_ms(start),
+        )
+
+    async def identify_currency(
+        self,
+        image: PreparedImage,
+        language: SupportedLanguage,
+    ) -> CurrencyResponse:
+        provider = self._get_provider()
+        start = time.perf_counter()
+        result = await provider.identify_currency_json(image, language)
+        denomination, confidence_note, summary = _parse_currency_payload(result.text)
+        return CurrencyResponse(
+            summary=summary,
+            denomination=denomination,
+            confidence_note=confidence_note,
+            language=language,
+            provider=result.provider,
+            model=result.model,
+            latency_ms=_elapsed_ms(start),
+            image_meta=image.meta,
         )

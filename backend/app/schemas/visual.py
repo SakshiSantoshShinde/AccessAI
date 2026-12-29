@@ -51,3 +51,38 @@ class AskResponse(BaseModel):
     model: str
     latency_ms: int
     image_meta: ImageMeta
+
+
+class CurrencyResponse(BaseModel):
+    summary: str
+    denomination: str = Field(
+        default="uncertain",
+        description="Identified Indian Rupee denomination (e.g. ₹100, ₹500) or 'uncertain'.",
+    )
+    confidence_note: str = Field(
+        default="uncertain",
+        description="Qualitative certainty note: clearly visible, partially visible, or uncertain.",
+    )
+    language: SupportedLanguage
+    provider: str
+    model: str
+    latency_ms: int
+    image_meta: ImageMeta
+
+
+class AgentStep(BaseModel):
+    step_number: int
+    tool_name: str
+    summary: str
+    duration_ms: int
+
+
+class AgentAssistResponse(BaseModel):
+    goal: str
+    final_answer: str
+    agent_steps: list[AgentStep]
+    language: SupportedLanguage
+    provider: str
+    model: str
+    latency_ms: int
+    image_meta: ImageMeta

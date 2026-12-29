@@ -143,6 +143,37 @@
     <string name="settings_speech_section">आवाज आणि ऑडिओ</string>
     <string name="settings_rate_slower">- हळू</string>
     <string name="settings_rate_faster">+ वेगवान</string>
+
+    <string name="action_smart_agent">स्मार्ट एजंट</string>
+    <string name="desc_smart_agent">फोटो गुणवत्ता तपासून मजकूर, वस्तू किंवा नोट ओळखणारा AI एजंट.</string>
+    <string name="status_smart_agent_pending">स्मार्ट एजंट उघडत आहे.</string>
+
+    <string name="action_identify_currency">भारतीय चलन</string>
+    <string name="desc_identify_currency">₹10, ₹20, ₹50, ₹100, ₹200, ₹500 च्या नोटा ओळखा.</string>
+    <string name="status_currency_pending">भारतीय चलन ओळख उघडत आहे.</string>
+
+    <string name="action_call_caregiver">मदतनीस कॉल</string>
+    <string name="desc_call_caregiver">जतन केलेल्या विश्वासू नंबरवर त्वरित कॉल करा.</string>
+    <string name="status_call_caregiver">जतन केलेला नंबर तपासत आहे.</string>
+    <string name="caregiver_default_label">मदतनीस</string>
+    <string name="caregiver_not_configured">अद्याप नंबर जतन केलेला नाही. प्रथम सेटिंग्जमध्ये नंबर जतन करा.</string>
+    <string name="caregiver_dialing">%1$s साठी डायलर उघडत आहे.</string>
+
+    <string name="action_flash_on">फ्लॅश: सुरू</string>
+    <string name="action_flash_off">फ्लॅश: बंद</string>
+    <string name="desc_flash_toggle">कॅमेरा फ्लॅशलाइट सुरू किंवा बंद करा.</string>
+    <string name="flash_turned_on">फ्लॅशलाइट सुरू केली.</string>
+    <string name="flash_turned_off">फ्लॅशलाइट बंद केली.</string>
+    <string name="flash_unavailable">या कॅमेऱ्यावर फ्लॅशलाइट उपलब्ध नाही.</string>
+    <string name="voice_flash_open_camera_first">प्रथम कॅमेरा उघडा, नंतर फ्लॅश सुरू किंवा फ्लॅश बंद बोला.</string>
+    <string name="camera_go_back_to_call">होमवर जाण्यासाठी मागे बोला, नंतर कॉल करा.</string>
+
+    <string name="settings_caregiver_heading">आपत्कालीन / मदतनीस संपर्क</string>
+    <string name="settings_caregiver_name_hint">नाव (उदा. आई, भाऊ)</string>
+    <string name="settings_caregiver_phone_hint">फोन नंबर</string>
+    <string name="settings_save_caregiver">संपर्क जतन करा</string>
+    <string name="settings_caregiver_phone_required">कृपया प्रथम फोन नंबर भरा.</string>
+    <string name="settings_caregiver_saved">%1$s चा संपर्क जतन केला.</string>
     <string name="gallery_cancelled">गॅलरी निवड रद्द केली.</string>
     <string name="action_capture_image">फोटो काढा</string>
     <string name="desc_capture_image">कॅमेऱ्याने फोटो काढा आणि विश्लेषणासाठी तयार करा.</string>

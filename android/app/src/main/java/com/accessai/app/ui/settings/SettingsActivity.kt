@@ -145,6 +145,24 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnSaveCaregiver.setOnClickListener {
+            val name = binding.etCaregiverName.text?.toString().orEmpty().trim()
+            val phone = binding.etCaregiverPhone.text?.toString().orEmpty().trim()
+            if (phone.isEmpty()) {
+                val msg = getString(R.string.settings_caregiver_phone_required)
+                binding.tvSettingsStatus.text = msg
+                ttsManager.speak(msg)
+                return@setOnClickListener
+            }
+            lifecycleScope.launch {
+                app.settingsDataStore.setCaregiverContact(name, phone)
+                val label = name.ifBlank { phone }
+                val msg = getString(R.string.settings_caregiver_saved, label)
+                binding.tvSettingsStatus.text = msg
+                ttsManager.speak(msg)
+            }
+        }
+
         binding.btnSaveBackendUrl.setOnClickListener {
             val normalized = NetworkClient.normalizeBaseUrl(binding.etBackendUrl.text?.toString().orEmpty())
             binding.etBackendUrl.setText(normalized)
@@ -211,6 +229,12 @@ class SettingsActivity : AppCompatActivity() {
                     binding.switchHandsFreeVoice.isChecked = settings.handsFreeVoiceEnabled
                     if (binding.etBackendUrl.text.isNullOrBlank()) {
                         binding.etBackendUrl.setText(settings.backendBaseUrl)
+                    }
+                    if (binding.etCaregiverName.text.isNullOrBlank() && settings.caregiverName.isNotBlank()) {
+                        binding.etCaregiverName.setText(settings.caregiverName)
+                    }
+                    if (binding.etCaregiverPhone.text.isNullOrBlank() && settings.caregiverPhone.isNotBlank()) {
+                        binding.etCaregiverPhone.setText(settings.caregiverPhone)
                     }
                     ttsManager.setSpeechRate(settings.speechRate)
                     ttsManager.setLanguage(AccessibilityHelper.localeForCode(settings.languageCode))

@@ -82,3 +82,32 @@ data class ErrorResponseDto(
     val detail: String,
     @SerializedName("error_code") val errorCode: String,
 )
+
+data class CurrencyResponseDto(
+    val summary: String,
+    val denomination: String,
+    @SerializedName("confidence_note") val confidenceNote: String,
+    val language: String,
+    val provider: String,
+    val model: String,
+    @SerializedName("latency_ms") val latencyMs: Int,
+    @SerializedName("image_meta") val imageMeta: ImageMetaDto,
+)
+
+data class AgentStepDto(
+    @SerializedName("step_number") val stepNumber: Int,
+    @SerializedName("tool_name") val toolName: String,
+    val summary: String,
+    @SerializedName("duration_ms") val durationMs: Int,
+)
+
+data class AgentAssistResponseDto(
+    val goal: String,
+    @SerializedName("final_answer") val finalAnswer: String,
+    @SerializedName("agent_steps") val agentSteps: List<AgentStepDto>,
+    val language: String,
+    val provider: String,
+    val model: String,
+    @SerializedName("latency_ms") val latencyMs: Int,
+    @SerializedName("image_meta") val imageMeta: ImageMetaDto,
+)

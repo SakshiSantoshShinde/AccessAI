@@ -150,6 +150,38 @@
     <string name="settings_speech_section">Speech &amp; Audio</string>
     <string name="settings_rate_slower">- Slower</string>
     <string name="settings_rate_faster">+ Faster</string>
+
+    <!-- Agentic AI, Indian Currency, Flash, Volume Capture & Caregiver -->
+    <string name="action_smart_agent">Smart Agent</string>
+    <string name="desc_smart_agent">Autonomous AI agent that checks image quality, reads text, detects objects, or identifies currency.</string>
+    <string name="status_smart_agent_pending">Opening Smart Agent.</string>
+
+    <string name="action_identify_currency">Indian Currency</string>
+    <string name="desc_identify_currency">Identify Indian Rupee notes (₹10, ₹20, ₹50, ₹100, ₹200, ₹500) safely.</string>
+    <string name="status_currency_pending">Opening Indian Currency identifier.</string>
+
+    <string name="action_call_caregiver">Call Caregiver</string>
+    <string name="desc_call_caregiver">Open phone dialer with your saved trusted caregiver contact.</string>
+    <string name="status_call_caregiver">Checking saved caregiver contact.</string>
+    <string name="caregiver_default_label">caregiver</string>
+    <string name="caregiver_not_configured">No caregiver phone number saved yet. Open Settings and save a Caregiver number first.</string>
+    <string name="caregiver_dialing">Opening dialer for %1$s.</string>
+
+    <string name="action_flash_on">Flash: On</string>
+    <string name="action_flash_off">Flash: Off</string>
+    <string name="desc_flash_toggle">Toggle camera flashlight on or off.</string>
+    <string name="flash_turned_on">Flashlight turned on.</string>
+    <string name="flash_turned_off">Flashlight turned off.</string>
+    <string name="flash_unavailable">Flashlight is not available on this camera.</string>
+    <string name="voice_flash_open_camera_first">Open a camera feature first, then say Flash on or Flash off.</string>
+    <string name="camera_go_back_to_call">Say Go back to return home, then say Call caregiver.</string>
+
+    <string name="settings_caregiver_heading">Emergency / Caregiver Contact</string>
+    <string name="settings_caregiver_name_hint">Caregiver name (e.g. Mom, Brother)</string>
+    <string name="settings_caregiver_phone_hint">Caregiver phone number</string>
+    <string name="settings_save_caregiver">Save Caregiver</string>
+    <string name="settings_caregiver_phone_required">Please enter a caregiver phone number first.</string>
+    <string name="settings_caregiver_saved">Caregiver contact saved for %1$s. You can now say Call caregiver.</string>
     <string name="gallery_cancelled">Gallery selection cancelled.</string>
     <string name="action_capture_image">Capture Image</string>
     <string name="desc_capture_image">Take a photo with the camera and prepare it for analysis.</string>
