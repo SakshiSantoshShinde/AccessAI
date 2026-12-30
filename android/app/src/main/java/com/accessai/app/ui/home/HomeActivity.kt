@@ -63,7 +63,14 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (granted) {
-            beginPushToTalk()
+            speechManager.setContinuousMode(handsFreeEnabled, activeLanguageTag)
+            if (!ttsManager.isSpeakingNow()) {
+                if (handsFreeEnabled) {
+                    speechManager.resumeIfContinuous(250L)
+                } else {
+                    beginPushToTalk()
+                }
+            }
         } else {
             val message = getString(R.string.voice_permission_denied)
             viewModel.showCustomStatus(message)

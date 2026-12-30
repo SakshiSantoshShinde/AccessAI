@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वत्रिक दृश्य सहाय्य</string>
-    <string name="home_welcome_message">AccessAI मध्ये आपले स्वागत आहे. आपल्याला काय करायचे आहे? बटण दाबा किंवा बोला बटणावर टॅप करून कमांड द्या.</string>
+    <string name="home_welcome_message">AccessAI मध्ये आपले स्वागत आहे. हँड्स-फ्री व्हॉइस सुरू आहे. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, आपत्कालीन कॉल, पुन्हा सांगा, थांबा, किंवा मदत.</string>
     <string name="phase_badge">v1.0 • SDG 10 दृश्य सहाय्यक</string>
     <string name="audio_on_badge">ऑडिओ सुरू</string>
 
@@ -202,6 +202,6 @@
     <string name="status_question_pending">प्रश्न विचारण्यासाठी कॅमेरा उघडत आहे. Visual Q&amp;A फेज 5 मध्ये जोडले जाईल.</string>
     <string name="status_history_pending">इतिहास अद्याप सुरू नाही. Room डेटाबेस फेज 6 मध्ये जोडला जाईल.</string>
     <string name="status_settings_pending">सेटिंग्ज अद्याप सुरू नाहीत. DataStore प्राधान्ये फेज 6 मध्ये जोडली जातील.</string>
-    <string name="status_help_preview">तुम्ही बोलू शकता: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, प्रश्न विचारा, कॅप्चर, पुन्हा सांगा, थांबा, मदत, किंवा मागे.</string>
+    <string name="status_help_preview">उपलब्ध कमांड: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, आपत्कालीन कॉल, कॅप्चर, फ्लॅश सुरू, फ्लॅश बंद, पुन्हा सांगा, थांबा, किंवा मागे.</string>
     <string name="status_voice_pending">व्हॉइस कमांड देण्यासाठी बोला बटणावर टॅप करा.</string>
 </resources>

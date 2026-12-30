@@ -33,6 +33,8 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommand.READ_TEXT, VoiceCommandParser.parse("मजकूर वाचा"))
         assertEquals(VoiceCommand.CAPTURE, VoiceCommandParser.parse("फोटो काढा"))
         assertEquals(VoiceCommand.HELP, VoiceCommandParser.parse("मदद"))
+        assertEquals(VoiceCommand.IDENTIFY_CURRENCY, VoiceCommandParser.parse("Indian currency"))
+        assertEquals(VoiceCommand.CALL_CAREGIVER, VoiceCommandParser.parse("आपत्कालीन कॉल"))
     }
 
     @Test

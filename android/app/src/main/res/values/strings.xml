@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
-    <string name="home_welcome_message">Welcome to AccessAI. Hands-free voice listening is active. Say Describe surroundings, Read text, Identify objects, Ask a question, or Help.</string>
+    <string name="home_welcome_message">Welcome to AccessAI. Hands-free voice listening is active. Say: Describe surroundings, Read text, Identify objects, Indian currency, Ask a question, Emergency call, Repeat, Stop, or Help.</string>
     <string name="phase_badge">v1.0 • SDG 10 Visual Assistant</string>
     <string name="audio_on_badge">Audio On</string>
 
@@ -199,7 +199,7 @@
     <string name="voice_permission_denied">Microphone permission is needed for voice commands. You can still use all touch buttons.</string>
     <string name="voice_stopped">Speech stopped.</string>
     <string name="voice_unknown_command">I heard %1$s, but did not recognize that command. Say Help to hear available commands.</string>
-    <string name="voice_capture_on_home">Open a camera mode first by saying Describe surroundings, Read text, Identify objects, or Ask a question.</string>
+    <string name="voice_capture_on_home">Open a camera feature first by saying Describe surroundings, Read text, Identify objects, Indian currency, or Ask a question.</string>
     <string name="voice_already_home">You are already on the AccessAI home screen.</string>
 
     <!-- Responsible AI notice -->
@@ -213,6 +213,6 @@
     <string name="status_question_pending">Opening camera for Ask a Question. Contextual Visual Q&amp;A connects in Phase 5.</string>
     <string name="status_history_pending">History is not active yet. Local Room database storage with delete controls arrives in Phase 6.</string>
     <string name="status_settings_pending">Settings is not active yet. DataStore preferences for language, speech rate, and contrast arrive in Phase 6.</string>
-    <string name="status_help_preview">You can say: Describe surroundings, Read text, Identify objects, Ask a question, Capture, Repeat, Stop, Help, or Go back. You can also use any large button on the screen.</string>
+    <string name="status_help_preview">Available voice commands: Describe surroundings, Read text, Identify objects, Indian currency, Ask a question, Emergency call, Capture, Flash on, Flash off, Repeat, Pause, Stop, or Go back.</string>
     <string name="status_voice_pending">Tap Speak to issue a voice command.</string>
 </resources>

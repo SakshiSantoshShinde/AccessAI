@@ -53,7 +53,7 @@ object VoiceCommandParser {
                 normalized,
                 "call caregiver", "call emergency", "call contact", "call family",
                 "emergency call", "dial caregiver",
-                "केयरगिवर को कॉल", "आपातकालीन कॉल", "मदद कॉल", "फॅमिली कॉल",
+                "केयरगिवर को कॉल", "आपातकालीन कॉल", "आपत्कालीन कॉल", "मदद कॉल", "फॅमिली कॉल",
             ) -> VoiceCommand.CALL_CAREGIVER
 
             matchesAny(

@@ -61,6 +61,8 @@ class TtsManager(
     override fun onInit(status: Int) {
         if (status != TextToSpeech.SUCCESS) {
             isInitialized = false
+            pendingText = null
+            updateState(speaking = false, paused = false)
             return
         }
         isInitialized = true
@@ -153,7 +155,7 @@ class TtsManager(
         isInitialized = false
     }
 
-    fun isSpeakingNow(): Boolean = isSpeaking
+    fun isSpeakingNow(): Boolean = isSpeaking || !pendingText.isNullOrBlank()
 
     fun isPausedNow(): Boolean = isPaused
 
@@ -218,7 +220,10 @@ class TtsManager(
         val utteranceId = UUID.randomUUID().toString()
         currentActiveUtteranceId = utteranceId
         val chunk = chunks[nextChunkIndex]
-        engine.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+        val result = engine.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+        if (result == TextToSpeech.ERROR) {
+            handleUtteranceError(utteranceId)
+        }
     }
 
     private fun updateState(speaking: Boolean, paused: Boolean) {
