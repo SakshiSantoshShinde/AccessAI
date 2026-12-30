@@ -53,6 +53,8 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private var activeLanguageTag = "en-US"
     private var handsFreeEnabled = true
     private var askedStartupMicPermission = false
+    private var allowConcurrentStartupSpeech = false
+    private var concurrentEchoGuardUntilMs = 0L
     private var caregiverName = ""
     private var caregiverPhone = ""
 
@@ -64,7 +66,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     ) { granted ->
         if (granted) {
             speechManager.setContinuousMode(handsFreeEnabled, activeLanguageTag)
-            if (!ttsManager.isSpeakingNow()) {
+            if (!ttsManager.isSpeakingNow() || allowConcurrentStartupSpeech) {
                 if (handsFreeEnabled) {
                     speechManager.resumeIfContinuous(0L)
                 } else {
@@ -103,11 +105,20 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         ttsManager = TtsManager(this) { speaking, paused ->
             viewModel.onSpeechStateChanged(speaking, paused)
             if (speaking) {
-                speechManager.pauseForExternalEvent()
-            } else if (!paused && handsFreeEnabled && hasMicPermission() &&
-                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-            ) {
-                speechManager.resumeIfContinuous(120L)
+                if (!allowConcurrentStartupSpeech) {
+                    speechManager.pauseForExternalEvent()
+                }
+            } else {
+                val wasStartupSpeech = allowConcurrentStartupSpeech
+                if (wasStartupSpeech) {
+                    allowConcurrentStartupSpeech = false
+                    concurrentEchoGuardUntilMs = System.currentTimeMillis() + 1_000L
+                }
+                if (!paused && handsFreeEnabled && hasMicPermission() &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    speechManager.resumeIfContinuous(if (wasStartupSpeech) 80L else 120L)
+                }
             }
         }
         speechManager = SpeechCommandManager(this, this)
@@ -116,6 +127,12 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         setupActionListeners()
         observeUiState()
         observeSettings()
+
+        if (savedInstanceState == null && !AccessibilityHelper.isTalkBackActive(this)) {
+            allowConcurrentStartupSpeech = true
+            concurrentEchoGuardUntilMs = System.currentTimeMillis() + 15_000L
+            ttsManager.speak(getString(R.string.home_welcome_message))
+        }
     }
 
     override fun onResume() {
@@ -128,7 +145,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             }
         } else {
             speechManager.setContinuousMode(true, activeLanguageTag)
-            if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
+            if ((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentStartupSpeech) {
                 speechManager.resumeIfContinuous(0L)
             }
         }
@@ -310,10 +327,10 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     )
                     if (!handsFreeEnabled) {
                         speechManager.pauseForExternalEvent()
-                    } else if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow() &&
+                    } else if (((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentStartupSpeech) &&
                         hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
                     ) {
-                        speechManager.resumeIfContinuous(80L)
+                        speechManager.resumeIfContinuous(0L)
                     }
 
                     val statusSize = if (settings.largeTextMode) 20f else 16f
@@ -334,12 +351,26 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     }
 
     override fun onListeningError(userMessage: String) {
+        if (allowConcurrentStartupSpeech) {
+            speechManager.resumeIfContinuous(120L)
+            return
+        }
         viewModel.showCustomStatus(userMessage)
         audioCueHelper.playError()
         ttsManager.speak(userMessage)
     }
 
     override fun onCommandRecognized(command: VoiceCommand, rawText: String) {
+        if ((allowConcurrentStartupSpeech || System.currentTimeMillis() <= concurrentEchoGuardUntilMs) &&
+            com.accessai.app.voice.VoiceCommandParser.isWelcomeEcho(rawText)
+        ) {
+            speechManager.resumeIfContinuous(80L)
+            return
+        }
+        if (allowConcurrentStartupSpeech) {
+            allowConcurrentStartupSpeech = false
+            ttsManager.stop()
+        }
         when (command) {
             VoiceCommand.DESCRIBE_SURROUNDINGS ->
                 openCameraMode(CameraMode.DESCRIBE_SURROUNDINGS, HomeAction.DESCRIBE_SURROUNDINGS)

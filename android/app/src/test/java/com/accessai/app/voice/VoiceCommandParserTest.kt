@@ -52,4 +52,18 @@ class VoiceCommandParserTest {
         assertEquals("कृपया प्रतीक्षा करा।", parts[1])
         assertEquals("Ready now!", parts[2])
     }
+
+    @Test
+    fun detectsWelcomeEchoWithoutBlockingSingleCommands() {
+        assertEquals(
+            true,
+            VoiceCommandParser.isWelcomeEcho("Listening from start say describe surroundings read text"),
+        )
+        assertEquals(
+            true,
+            VoiceCommandParser.isWelcomeEcho("Identify objects Indian currency ask a question"),
+        )
+        assertEquals(false, VoiceCommandParser.isWelcomeEcho("Read text"))
+        assertEquals(false, VoiceCommandParser.isWelcomeEcho("Describe surroundings"))
+    }
 }

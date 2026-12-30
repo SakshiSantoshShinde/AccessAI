@@ -7,15 +7,7 @@ package com.accessai.app.voice
 object VoiceCommandParser {
 
     fun parse(rawText: String?): VoiceCommand {
-        if (rawText.isNullOrBlank()) return VoiceCommand.UNKNOWN
-
-        val normalized = rawText
-            .lowercase()
-            // Keep \p{M} (combining marks) so Devanagari matras in Hindi/Marathi are preserved.
-            .replace(Regex("[^\\p{L}\\p{M}\\p{N}\\s]"), " ")
-            .replace(Regex("\\s+"), " ")
-            .trim()
-
+        val normalized = normalize(rawText)
         if (normalized.isEmpty()) return VoiceCommand.UNKNOWN
 
         return when {
@@ -111,6 +103,49 @@ object VoiceCommandParser {
 
             else -> VoiceCommand.UNKNOWN
         }
+    }
+
+    private fun normalize(rawText: String?): String {
+        if (rawText.isNullOrBlank()) return ""
+        return rawText
+            .lowercase()
+            // Keep \p{M} (combining marks) so Devanagari matras in Hindi/Marathi are preserved.
+            .replace(Regex("[^\\p{L}\\p{M}\\p{N}\\s]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    }
+
+    /**
+     * Detects when Android's microphone accidentally hears AccessAI's own startup command list
+     * played over the speaker (multiple commands or welcome framing words in one utterance).
+     */
+    fun isWelcomeEcho(rawText: String?): Boolean {
+        val normalized = normalize(rawText)
+        if (normalized.isEmpty()) return false
+
+        val welcomePhrases = listOf(
+            "listening from start",
+            "available commands",
+            "available voice commands",
+            "accessai",
+            "access ai",
+            "शुरू से सुनना",
+            "सुरुवातीपासून ऐकणे",
+        )
+        if (welcomePhrases.any { normalized.contains(it) }) {
+            return true
+        }
+
+        val commandGroupMatches = listOf(
+            listOf("describe surroundings", "आसपास का वर्णन", "परिसराचे वर्णन"),
+            listOf("read text", "टेक्स्ट पढ़ें", "मजकूर वाचा"),
+            listOf("identify objects", "वस्तुएं पहचानें", "वस्तू ओळखा"),
+            listOf("indian currency", "भारतीय नोट", "भारतीय चलन"),
+            listOf("ask a question", "प्रश्न पूछें", "प्रश्न विचारा"),
+            listOf("emergency call", "आपातकालीन कॉल", "आपत्कालीन कॉल"),
+        ).count { aliases -> aliases.any { normalized.contains(it) } }
+
+        return commandGroupMatches >= 2
     }
 
     private fun matchesAny(text: String, vararg phrases: String): Boolean {
