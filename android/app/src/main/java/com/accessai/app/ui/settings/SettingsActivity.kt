@@ -1,8 +1,11 @@
 package com.accessai.app.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -15,19 +18,28 @@ import com.accessai.app.data.remote.ApiResult
 import com.accessai.app.data.remote.NetworkClient
 import com.accessai.app.databinding.ActivitySettingsBinding
 import com.accessai.app.util.AccessibilityHelper
+import com.accessai.app.voice.SpeechCommandManager
 import com.accessai.app.voice.TtsManager
+import com.accessai.app.voice.VoiceCommand
+import com.accessai.app.voice.VoiceCommandParser
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
  * Accessibility, language, speech-rate, privacy, and backend server settings screen
- * backed by Android DataStore.
+ * backed by Android DataStore, with simultaneous hands-free voice control.
  */
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private lateinit var binding: ActivitySettingsBinding
     private lateinit var ttsManager: TtsManager
+    private lateinit var speechManager: SpeechCommandManager
     private var isBindingState = false
+    private var activeLanguageTag = "en-US"
+    private var handsFreeEnabled = true
+    private var isEditingTextField = false
+    private var allowConcurrentGuidanceSpeech = false
+    private var concurrentEchoGuardUntilMs = 0L
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -38,13 +50,53 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ttsManager = TtsManager(this)
+        ttsManager = TtsManager(this) { speaking, paused ->
+            if (speaking) {
+                if (!allowConcurrentGuidanceSpeech) {
+                    speechManager.pauseForExternalEvent()
+                }
+            } else {
+                val wasGuidance = allowConcurrentGuidanceSpeech
+                if (wasGuidance) {
+                    allowConcurrentGuidanceSpeech = false
+                    concurrentEchoGuardUntilMs = System.currentTimeMillis() + 1_000L
+                }
+                if (!paused && handsFreeEnabled && !isEditingTextField && hasMicPermission() &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    speechManager.resumeIfContinuous(if (wasGuidance) 80L else 120L)
+                }
+            }
+        }
+        speechManager = SpeechCommandManager(this, this)
         applyWindowInsets()
         setupListeners()
         observeSettings()
+
+        if (savedInstanceState == null) {
+            allowConcurrentGuidanceSpeech = true
+            concurrentEchoGuardUntilMs = System.currentTimeMillis() + 14_000L
+            ttsManager.speak(getString(R.string.settings_intro_commands))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (handsFreeEnabled && !isEditingTextField && hasMicPermission()) {
+            speechManager.setContinuousMode(true, activeLanguageTag)
+            if ((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentGuidanceSpeech) {
+                speechManager.resumeIfContinuous(0L)
+            }
+        }
+    }
+
+    override fun onPause() {
+        speechManager.pauseForExternalEvent()
+        super.onPause()
     }
 
     override fun onDestroy() {
+        speechManager.destroy()
         ttsManager.shutdown()
         super.onDestroy()
     }
@@ -61,6 +113,18 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnSettingsBack.setOnClickListener {
             ttsManager.stop()
             finish()
+        }
+
+        val editFields = listOf(binding.etCaregiverName, binding.etCaregiverPhone, binding.etBackendUrl)
+        for (field in editFields) {
+            field.setOnFocusChangeListener { _, _ ->
+                isEditingTextField = editFields.any { it.hasFocus() }
+                if (isEditingTextField) {
+                    speechManager.pauseForExternalEvent()
+                } else if (handsFreeEnabled && hasMicPermission() && !ttsManager.isSpeakingNow()) {
+                    speechManager.resumeIfContinuous(80L)
+                }
+            }
         }
 
         binding.rgLanguage.setOnCheckedChangeListener { _, checkedId ->
@@ -236,10 +300,75 @@ class SettingsActivity : AppCompatActivity() {
                     if (binding.etCaregiverPhone.text.isNullOrBlank() && settings.caregiverPhone.isNotBlank()) {
                         binding.etCaregiverPhone.setText(settings.caregiverPhone)
                     }
+                    val locale = AccessibilityHelper.localeForCode(settings.languageCode)
+                    activeLanguageTag = locale.toLanguageTag()
+                    handsFreeEnabled = settings.handsFreeVoiceEnabled
                     ttsManager.setSpeechRate(settings.speechRate)
-                    ttsManager.setLanguage(AccessibilityHelper.localeForCode(settings.languageCode))
+                    ttsManager.setLanguage(locale)
+                    speechManager.setContinuousMode(
+                        enabled = handsFreeEnabled && hasMicPermission(),
+                        languageTag = activeLanguageTag,
+                    )
+                    if (!handsFreeEnabled || isEditingTextField) {
+                        speechManager.pauseForExternalEvent()
+                    } else if (((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentGuidanceSpeech) &&
+                        hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    ) {
+                        speechManager.resumeIfContinuous(0L)
+                    }
                     isBindingState = false
                 }
+            }
+        }
+    }
+
+    private fun hasMicPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    override fun onListeningStarted() = Unit
+
+    override fun onListeningEnded() = Unit
+
+    override fun onListeningError(userMessage: String) {
+        if (allowConcurrentGuidanceSpeech) {
+            speechManager.resumeIfContinuous(120L)
+            return
+        }
+        binding.tvSettingsStatus.text = userMessage
+        ttsManager.speak(userMessage)
+    }
+
+    override fun onCommandRecognized(command: VoiceCommand, rawText: String) {
+        if ((allowConcurrentGuidanceSpeech || System.currentTimeMillis() <= concurrentEchoGuardUntilMs) &&
+            VoiceCommandParser.isWelcomeEcho(rawText)
+        ) {
+            speechManager.resumeIfContinuous(80L)
+            return
+        }
+        if (allowConcurrentGuidanceSpeech) {
+            allowConcurrentGuidanceSpeech = false
+            ttsManager.stop()
+        }
+        when (command) {
+            VoiceCommand.SET_ENGLISH -> binding.rbLangEn.performClick()
+            VoiceCommand.SET_HINDI -> binding.rbLangHi.performClick()
+            VoiceCommand.SET_MARATHI -> binding.rbLangMr.performClick()
+            VoiceCommand.RATE_FASTER -> adjustSpeechRate(0.1f)
+            VoiceCommand.RATE_SLOWER -> adjustSpeechRate(-0.1f)
+            VoiceCommand.TEST_VOICE -> binding.btnTestVoice.performClick()
+            VoiceCommand.TOGGLE_HIGH_CONTRAST -> binding.switchHighContrast.toggle()
+            VoiceCommand.TEST_SERVER -> binding.btnTestBackend.performClick()
+            VoiceCommand.REPEAT -> ttsManager.repeat()
+            VoiceCommand.STOP -> ttsManager.stop()
+            VoiceCommand.GO_BACK -> finish()
+            else -> {
+                val msg = getString(R.string.voice_unknown_command, rawText)
+                binding.tvSettingsStatus.text = msg
+                ttsManager.speak(msg)
             }
         }
     }

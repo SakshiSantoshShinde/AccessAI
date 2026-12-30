@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वत्रिक दृश्य सहाय्य</string>
-    <string name="home_welcome_message">सुरुवातीपासून ऐकणे सुरू आहे. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, आपत्कालीन कॉल, पुन्हा सांगा, किंवा थांबा.</string>
+    <string name="home_welcome_message">AccessAI मध्ये आपले स्वागत आहे. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, आपत्कालीन कॉल, इतिहास, सेटिंग्ज, पुन्हा सांगा, किंवा थांबा.</string>
     <string name="phase_badge">v1.0 • SDG 10 दृश्य सहाय्यक</string>
     <string name="audio_on_badge">ऑडिओ सुरू</string>
 
@@ -41,7 +41,8 @@
     <string name="desc_go_back">होम स्क्रीनवर परत जा.</string>
 
     <string name="camera_initializing">कॅमेरा सुरू होत आहे…</string>
-    <string name="camera_ready_prompt">%1$s तयार आहे. कॅप्चर बोला.</string>
+    <string name="camera_ready_prompt">%1$s कॅमेरा तयार आहे. बोला: कॅप्चर, गॅलरी, फ्लॅश सुरू, फ्लॅश बंद, किंवा मागे.</string>
+    <string name="camera_result_commands_hint">%1$s. पुढे म्हणू शकता: प्रश्न विचारा, पुन्हा काढा, पुन्हा सांगा, थांबा, किंवा मागे.</string>
     <string name="camera_processing">फोटो तयार होत आहे. कृपया प्रतीक्षा करा.</string>
     <string name="camera_not_ready">कॅमेरा अजून सुरू होत आहे. कृपया थोड्या वेळाने प्रयत्न करा.</string>
     <string name="camera_permission_rationale">फोटो काढण्यासाठी कॅमेरा परवानगी आवश्यक आहे. आपण गॅलरीतूनही फोटो निवडू शकता.</string>
@@ -61,7 +62,8 @@
     <string name="ocr_screen_title">स्मार्ट मजकूर वाचक</string>
     <string name="ocr_source_on_device">ऑन-डिव्हाइस OCR (ऑफलाइन ML Kit)</string>
     <string name="ocr_source_cloud">क्लाउड VLM OCR पर्याय</string>
-    <string name="ocr_scanning">डिव्हाइसवर मजकूर वाचला जात आहे…</string>
+    <string name="ocr_scanning">मजकूर वाचला जात आहे. बोला: सारांश, क्लाउड OCR, कॉपी, पुन्हा सांगा, थांबा, किंवा मागे.</string>
+    <string name="ocr_done_commands_hint">मजकूर तयार आहे. बोला: सारांश, क्लाउड OCR, कॉपी, पुन्हा सांगा, किंवा मागे. %1$s</string>
     <string name="ocr_script_auto">ऑटो</string>
     <string name="ocr_script_english">इंग्रजी</string>
     <string name="ocr_script_devanagari">हिंदी / मराठी</string>
@@ -83,8 +85,8 @@
 
     <string name="vqa_screen_title">फोटोवर प्रश्नोत्तरे</string>
     <string name="action_clear">साफ करा</string>
-    <string name="vqa_ready_prompt">फोटो तयार आहे. बोलून किंवा टाइप करून प्रश्न विचारा.</string>
-    <string name="vqa_ready_with_context">पुढील प्रश्नांसाठी फोटो तयार आहे. बोलून किंवा खाली टाइप करून विचारा.</string>
+    <string name="vqa_ready_prompt">फोटो तयार आहे. बोलून प्रश्न विचारा, किंवा बोला: साफ करा, पुन्हा सांगा, थांबा, किंवा मागे.</string>
+    <string name="vqa_ready_with_context">पुढील प्रश्न बोलून विचारा, किंवा बोला: साफ करा, पुन्हा सांगा, थांबा, किंवा मागे.</string>
     <string name="vqa_empty_hint">या फोटोबद्दल काहीही विचारा, जसे "बाटलीचा रंग कोणता आहे?"</string>
     <string name="vqa_input_hint">फोटोबद्दल प्रश्न टाइप करा</string>
     <string name="vqa_ask_voice">बोलून विचारा</string>
@@ -189,7 +191,10 @@
     <string name="voice_listening_status">तुमच्या कमांडची वाट पाहत आहे…</string>
     <string name="voice_permission_denied">व्हॉइस कमांडसाठी मायक्रोफोन परवानगी आवश्यक आहे. आपण बटणे वापरू शकता.</string>
     <string name="voice_stopped">आवाज थांबवला.</string>
-    <string name="voice_unknown_command">मी %1$s ऐकले. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, किंवा आपत्कालीन कॉल.</string>
+    <string name="history_intro_commands">इतिहास उघडला. %1$d नोंदी आहेत. बोला: नवीनतम वाचा, दृश्ये, फक्त मजकूर, सर्व, सर्व हटवा, किंवा मागे.</string>
+    <string name="history_nothing_to_read">या यादीत कोणताही इतिहास नाही.</string>
+    <string name="settings_intro_commands">सेटिंग्ज उघडल्या. बोला: इंग्रजी, हिंदी, मराठी, वेगवान, हळू, आवाज तपासा, कॉन्ट्रास्ट, सर्व्हर तपासा, किंवा मागे.</string>
+    <string name="voice_unknown_command">मी %1$s ऐकले. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, आपत्कालीन कॉल, इतिहास, किंवा सेटिंग्ज.</string>
     <string name="voice_capture_on_home">प्रथम कॅमेरा मोड निवडा, जसे परिसराचे वर्णन किंवा मजकूर वाचा.</string>
     <string name="voice_already_home">तुम्ही आधीच होम स्क्रीनवर आहात.</string>
 

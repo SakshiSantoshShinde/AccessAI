@@ -1,15 +1,18 @@
 package com.accessai.app.ui.ocr
 
+import android.Manifest
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -23,7 +26,10 @@ import com.accessai.app.databinding.ActivityOcrBinding
 import com.accessai.app.ocr.MlKitOcrManager
 import com.accessai.app.ocr.OcrScriptMode
 import com.accessai.app.util.AccessibilityHelper
+import com.accessai.app.voice.SpeechCommandManager
 import com.accessai.app.voice.TtsManager
+import com.accessai.app.voice.VoiceCommand
+import com.accessai.app.voice.VoiceCommandParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,17 +38,22 @@ import java.util.Locale
 
 /**
  * Accessible Smart Text Reader screen powered by on-device ML Kit OCR v2
- * (Latin + Devanagari, works offline). Supports optional backend summarization
- * and cloud VLM OCR fallback for difficult handwriting/stylized text.
+ * (Latin + Devanagari, works offline). Supports optional backend summarization,
+ * cloud VLM OCR fallback, and hands-free voice commands.
  */
-class OcrActivity : AppCompatActivity() {
+class OcrActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private lateinit var binding: ActivityOcrBinding
     private val viewModel: OcrViewModel by viewModels()
 
     private lateinit var ttsManager: TtsManager
+    private lateinit var speechManager: SpeechCommandManager
     private val ocrManager = MlKitOcrManager()
     private var activeLanguageCode = "en"
+    private var activeLanguageTag = "en-US"
+    private var handsFreeEnabled = true
+    private var allowConcurrentGuidanceSpeech = false
+    private var concurrentEchoGuardUntilMs = 0L
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -58,7 +69,24 @@ class OcrActivity : AppCompatActivity() {
 
         ttsManager = TtsManager(this) { speaking, paused ->
             viewModel.onSpeechStateChanged(speaking, paused)
+            if (speaking) {
+                if (!allowConcurrentGuidanceSpeech) {
+                    speechManager.pauseForExternalEvent()
+                }
+            } else {
+                val wasGuidance = allowConcurrentGuidanceSpeech
+                if (wasGuidance) {
+                    allowConcurrentGuidanceSpeech = false
+                    concurrentEchoGuardUntilMs = System.currentTimeMillis() + 1_000L
+                }
+                if (!paused && handsFreeEnabled && hasMicPermission() &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    speechManager.resumeIfContinuous(if (wasGuidance) 80L else 120L)
+                }
+            }
         }
+        speechManager = SpeechCommandManager(this, this)
 
         applyWindowInsets()
         loadThumbnail(imagePath)
@@ -71,8 +99,24 @@ class OcrActivity : AppCompatActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (handsFreeEnabled && hasMicPermission()) {
+            speechManager.setContinuousMode(true, activeLanguageTag)
+            if ((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentGuidanceSpeech) {
+                speechManager.resumeIfContinuous(0L)
+            }
+        }
+    }
+
+    override fun onPause() {
+        speechManager.pauseForExternalEvent()
+        super.onPause()
+    }
+
     override fun onDestroy() {
         ocrManager.close()
+        speechManager.destroy()
         ttsManager.shutdown()
         super.onDestroy()
     }
@@ -164,7 +208,7 @@ class OcrActivity : AppCompatActivity() {
         viewModel.setScriptMode(mode)
         val scanningMsg = getString(R.string.ocr_scanning)
         viewModel.onLoadingStarted(scanningMsg)
-        ttsManager.stop()
+        speakConcurrentGuidance(scanningMsg)
 
         lifecycleScope.launch {
             val result = withContext(Dispatchers.Default) {
@@ -174,7 +218,7 @@ class OcrActivity : AppCompatActivity() {
                 if (text.isBlank()) {
                     val emptyMsg = getString(R.string.ocr_no_text_found)
                     viewModel.onTextExtracted("", getString(R.string.ocr_source_on_device), emptyMsg)
-                    ttsManager.speak(emptyMsg)
+                    speakConcurrentGuidance(emptyMsg)
                 } else {
                     val readyMsg = getString(R.string.ocr_ready_status, text.length)
                     viewModel.onTextExtracted(text, getString(R.string.ocr_source_on_device), readyMsg)
@@ -184,7 +228,7 @@ class OcrActivity : AppCompatActivity() {
                         content = text,
                         languageCode = activeLanguageCode,
                     )
-                    ttsManager.speak(text)
+                    ttsManager.speak(getString(R.string.ocr_done_commands_hint, text))
                 }
             }.onFailure { err ->
                 val msg = getString(R.string.ocr_failed, err.localizedMessage ?: "unknown error")
@@ -281,12 +325,83 @@ class OcrActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 app.settingsDataStore.settingsFlow.collect { settings ->
                     activeLanguageCode = settings.languageCode
+                    val locale = AccessibilityHelper.localeForCode(settings.languageCode)
+                    activeLanguageTag = locale.toLanguageTag()
                     ttsManager.setSpeechRate(settings.speechRate)
-                    ttsManager.setLanguage(AccessibilityHelper.localeForCode(settings.languageCode))
+                    ttsManager.setLanguage(locale)
+                    handsFreeEnabled = settings.handsFreeVoiceEnabled
+                    speechManager.setContinuousMode(
+                        enabled = handsFreeEnabled && hasMicPermission(),
+                        languageTag = activeLanguageTag,
+                    )
+                    if (!handsFreeEnabled) {
+                        speechManager.pauseForExternalEvent()
+                    } else if (((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentGuidanceSpeech) &&
+                        hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    ) {
+                        speechManager.resumeIfContinuous(0L)
+                    }
                     if (settings.largeTextMode) {
                         binding.tvExtractedText.textSize = 22f
                     }
                 }
+            }
+        }
+    }
+
+    private fun hasMicPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun speakConcurrentGuidance(message: String) {
+        allowConcurrentGuidanceSpeech = true
+        concurrentEchoGuardUntilMs = System.currentTimeMillis() + 14_000L
+        ttsManager.speak(message)
+        if (handsFreeEnabled && hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            speechManager.resumeIfContinuous(0L)
+        }
+    }
+
+    override fun onListeningStarted() = Unit
+
+    override fun onListeningEnded() = Unit
+
+    override fun onListeningError(userMessage: String) {
+        if (allowConcurrentGuidanceSpeech) {
+            speechManager.resumeIfContinuous(120L)
+            return
+        }
+        viewModel.onError(userMessage)
+        ttsManager.speak(userMessage)
+    }
+
+    override fun onCommandRecognized(command: VoiceCommand, rawText: String) {
+        if ((allowConcurrentGuidanceSpeech || System.currentTimeMillis() <= concurrentEchoGuardUntilMs) &&
+            VoiceCommandParser.isWelcomeEcho(rawText)
+        ) {
+            speechManager.resumeIfContinuous(80L)
+            return
+        }
+        if (allowConcurrentGuidanceSpeech) {
+            allowConcurrentGuidanceSpeech = false
+            ttsManager.stop()
+        }
+        when (command) {
+            VoiceCommand.SUMMARIZE -> summarizeExtractedText()
+            VoiceCommand.CLOUD_OCR -> runCloudOcrFallback()
+            VoiceCommand.COPY_TEXT -> copyExtractedText()
+            VoiceCommand.SET_ENGLISH -> runOnDeviceOcr(OcrScriptMode.LATIN)
+            VoiceCommand.SET_HINDI, VoiceCommand.SET_MARATHI -> runOnDeviceOcr(OcrScriptMode.DEVANAGARI)
+            VoiceCommand.REPEAT -> ttsManager.repeat()
+            VoiceCommand.STOP -> ttsManager.stop()
+            VoiceCommand.GO_BACK -> finish()
+            else -> {
+                val msg = getString(R.string.voice_unknown_command, rawText)
+                viewModel.onError(msg)
+                ttsManager.speak(msg)
             }
         }
     }

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वभौमिक दृश्य सहायता</string>
-    <string name="home_welcome_message">शुरू से सुनना चालू है। बोलें: आसपास का वर्णन, टेक्स्ट पढ़ें, वस्तुएं पहचानें, भारतीय नोट, प्रश्न पूछें, आपातकालीन कॉल, दोहराएं, या रुकें।</string>
+    <string name="home_welcome_message">AccessAI में आपका स्वागत है। बोलें: आसपास का वर्णन, टेक्स्ट पढ़ें, वस्तुएं पहचानें, भारतीय नोट, प्रश्न पूछें, आपातकालीन कॉल, इतिहास, सेटिंग्स, दोहराएं, या रुकें।</string>
     <string name="phase_badge">v1.0 • SDG 10 दृश्य सहायक</string>
     <string name="audio_on_badge">ऑडियो चालू</string>
 
@@ -41,7 +41,8 @@
     <string name="desc_go_back">होम स्क्रीन पर वापस जाएं।</string>
 
     <string name="camera_initializing">कैमरा शुरू हो रहा है…</string>
-    <string name="camera_ready_prompt">%1$s तैयार है। कैप्चर बोलें।</string>
+    <string name="camera_ready_prompt">%1$s कैमरा तैयार है। बोलें: कैप्चर, गैलरी, फ्लैश चालू, फ्लैश बंद, या वापस।</string>
+    <string name="camera_result_commands_hint">%1$s। आगे बोल सकते हैं: प्रश्न पूछें, फिर से लें, दोहराएं, रुकें, या वापस।</string>
     <string name="camera_processing">तस्वीर तैयार हो रही है। कृपया प्रतीक्षा करें।</string>
     <string name="camera_not_ready">कैमरा अभी शुरू हो रहा है। कृपया थोड़ी देर में प्रयास करें।</string>
     <string name="camera_permission_rationale">तस्वीर लेने के लिए कैमरा अनुमति आवश्यक है। आप गैलरी से भी चुन सकते हैं।</string>
@@ -61,7 +62,8 @@
     <string name="ocr_screen_title">स्मार्ट टेक्स्ट रीडर</string>
     <string name="ocr_source_on_device">ऑन-डिवाइस OCR (ऑफलाइन ML Kit)</string>
     <string name="ocr_source_cloud">क्लाउड VLM OCR विकल्प</string>
-    <string name="ocr_scanning">डिवाइस पर टेक्स्ट पढ़ा जा रहा है…</string>
+    <string name="ocr_scanning">टेक्स्ट पढ़ा जा रहा है। बोलें: सारांश, क्लाउड OCR, कॉपी, दोहराएं, रुकें, या वापस।</string>
+    <string name="ocr_done_commands_hint">टेक्स्ट तैयार है। बोलें: सारांश, क्लाउड OCR, कॉपी, दोहराएं, या वापस। %1$s</string>
     <string name="ocr_script_auto">ऑटो</string>
     <string name="ocr_script_english">अंग्रेज़ी</string>
     <string name="ocr_script_devanagari">हिंदी / मराठी</string>
@@ -83,8 +85,8 @@
 
     <string name="vqa_screen_title">तस्वीर पर प्रश्न</string>
     <string name="action_clear">साफ़ करें</string>
-    <string name="vqa_ready_prompt">तस्वीर तैयार है। बोलकर या लिखकर प्रश्न पूछें।</string>
-    <string name="vqa_ready_with_context">तस्वीर तैयार है। आगे का प्रश्न पूछने के लिए बोलें या नीचे लिखें।</string>
+    <string name="vqa_ready_prompt">तस्वीर तैयार है। बोलकर प्रश्न पूछें, या बोलें: साफ़ करें, दोहराएं, रुकें, या वापस।</string>
+    <string name="vqa_ready_with_context">आगे का प्रश्न बोलकर पूछें, या बोलें: साफ़ करें, दोहराएं, रुकें, या वापस।</string>
     <string name="vqa_empty_hint">इस तस्वीर के बारे में कुछ भी पूछें, जैसे "बोतल का रंग क्या है?"</string>
     <string name="vqa_input_hint">तस्वीर के बारे में प्रश्न लिखें</string>
     <string name="vqa_ask_voice">बोलकर पूछें</string>
@@ -189,7 +191,10 @@
     <string name="voice_listening_status">आपके कमांड की प्रतीक्षा…</string>
     <string name="voice_permission_denied">वॉइस कमांड के लिए माइक्रोफोन अनुमति आवश्यक है। आप बटन उपयोग कर सकते हैं।</string>
     <string name="voice_stopped">आवाज़ बंद कर दी गई।</string>
-    <string name="voice_unknown_command">मैंने %1$s सुना। बोलें: आसपास का वर्णन, टेक्स्ट पढ़ें, वस्तुएं पहचानें, भारतीय नोट, प्रश्न पूछें, या आपातकालीन कॉल।</string>
+    <string name="history_intro_commands">इतिहास खुला। %1$d प्रविष्टियां हैं। बोलें: ताज़ा पढ़ें, दृश्य, केवल टेक्स्ट, सभी, सारा हटाएं, या वापस।</string>
+    <string name="history_nothing_to_read">इस सूची में कोई इतिहास नहीं है।</string>
+    <string name="settings_intro_commands">सेटिंग्स खुली। बोलें: अंग्रेज़ी, हिंदी, मराठी, तेज़, धीमा, आवाज़ जांचें, कॉन्ट्रास्ट, सर्वर जांचें, या वापस।</string>
+    <string name="voice_unknown_command">मैंने %1$s सुना। बोलें: आसपास का वर्णन, टेक्स्ट पढ़ें, वस्तुएं पहचानें, भारतीय नोट, प्रश्न पूछें, आपातकालीन कॉल, इतिहास, या सेटिंग्स।</string>
     <string name="voice_capture_on_home">पहले कोई कैमरा मोड चुनें, जैसे आसपास का वर्णन या टेक्स्ट पढ़ें।</string>
     <string name="voice_already_home">आप पहले से होम स्क्रीन पर हैं।</string>
 

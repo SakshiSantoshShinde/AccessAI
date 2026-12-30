@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">Universal Visual Assistance</string>
-    <string name="home_welcome_message">Listening from start. Say: Describe surroundings, Read text, Identify objects, Indian currency, Ask a question, Emergency call, Repeat, or Stop.</string>
+    <string name="home_welcome_message">Welcome to AccessAI. Say: Describe surroundings, Read text, Identify objects, Indian currency, Ask a question, Emergency call, History, Settings, Repeat, or Stop.</string>
     <string name="phase_badge">v1.0 • SDG 10 Visual Assistant</string>
     <string name="audio_on_badge">Audio On</string>
 
@@ -44,7 +44,8 @@
 
     <!-- Camera screen -->
     <string name="camera_initializing">Starting camera…</string>
-    <string name="camera_ready_prompt">%1$s ready. Say Capture.</string>
+    <string name="camera_ready_prompt">%1$s camera ready. Say Capture, Gallery, Flash on, Flash off, or Go back.</string>
+    <string name="camera_result_commands_hint">%1$s. You can say Ask a question, Retake, Repeat, Stop, or Go back.</string>
     <string name="camera_processing">Preparing image. Please wait.</string>
     <string name="camera_not_ready">Camera is still starting. Please wait a moment and try again.</string>
     <string name="camera_permission_rationale">Camera permission is needed to capture images. You can also choose an image from the gallery.</string>
@@ -65,7 +66,8 @@
     <string name="ocr_screen_title">Smart Text Reader</string>
     <string name="ocr_source_on_device">On-Device OCR (Offline ML Kit)</string>
     <string name="ocr_source_cloud">Cloud VLM OCR Fallback</string>
-    <string name="ocr_scanning">Scanning image for text on device…</string>
+    <string name="ocr_scanning">Scanning text. You can say Summarize, Cloud OCR, Copy text, Repeat, Stop, or Go back.</string>
+    <string name="ocr_done_commands_hint">Text extracted. Say Summarize, Cloud OCR, Copy text, Repeat, or Go back. %1$s</string>
     <string name="ocr_script_auto">Auto</string>
     <string name="ocr_script_english">English</string>
     <string name="ocr_script_devanagari">Hindi / Marathi</string>
@@ -88,8 +90,8 @@
     <!-- Phase 5: Visual Q&A Screen -->
     <string name="vqa_screen_title">Visual Q&amp;A</string>
     <string name="action_clear">Clear</string>
-    <string name="vqa_ready_prompt">Image ready. Ask a question by voice or type it below.</string>
-    <string name="vqa_ready_with_context">Image ready for follow-up questions. Tap Ask by Voice or type below.</string>
+    <string name="vqa_ready_prompt">Ask any question by voice, or say Clear, Repeat, Stop, or Go back.</string>
+    <string name="vqa_ready_with_context">Ask any follow-up question by voice, or say Clear, Repeat, Stop, or Go back.</string>
     <string name="vqa_empty_hint">Ask anything about this photo, such as "What color is the bottle?" or "Explain this chart."</string>
     <string name="vqa_input_hint">Ask a question about this image</string>
     <string name="vqa_ask_voice">Ask by Voice</string>
@@ -105,7 +107,9 @@
     <string name="action_delete">Delete</string>
     <string name="action_clear_all">Clear All</string>
     <string name="history_privacy_note">Only text results are saved locally in Room. Original camera photos are never saved by default.</string>
-    <string name="history_empty">No saved history yet. Descriptions, OCR text, and Q&amp;A answers appear here when enabled in Settings.</string>
+    <string name="history_intro_commands">History opened. %1$d items saved. Say Read latest, Filter scenes, Filter text, Filter all, Clear all, Stop, or Go back.</string>
+    <string name="history_nothing_to_read">No saved history entries in this view.</string>
+    <string name="settings_intro_commands">Settings opened. Say English, Hindi, Marathi, Faster, Slower, Test voice, High contrast, Test server, or Go back.</string>
     <string name="history_entry_deleted">History entry deleted.</string>
     <string name="history_clear_confirm_title">Clear all history?</string>
     <string name="history_clear_confirm_body">This permanently deletes all saved text descriptions, OCR readings, and Q&amp;A entries from this device.</string>
@@ -198,7 +202,8 @@
     <string name="voice_listening_status">Listening for your command…</string>
     <string name="voice_permission_denied">Microphone permission is needed for voice commands. You can still use all touch buttons.</string>
     <string name="voice_stopped">Speech stopped.</string>
-    <string name="voice_unknown_command">Heard %1$s. Try: Describe surroundings, Read text, Identify objects, Indian currency, Ask a question, or Emergency call.</string>
+    <string name="history_empty">No saved history yet. Descriptions, OCR text, and Q&amp;A answers appear here when enabled in Settings.</string>
+    <string name="voice_unknown_command">Heard %1$s. Try: Describe surroundings, Read text, Identify objects, Indian currency, Ask a question, Emergency call, History, or Settings.</string>
     <string name="voice_capture_on_home">Open a camera feature first by saying Describe surroundings, Read text, Identify objects, Indian currency, or Ask a question.</string>
     <string name="voice_already_home">You are already on the AccessAI home screen.</string>
 

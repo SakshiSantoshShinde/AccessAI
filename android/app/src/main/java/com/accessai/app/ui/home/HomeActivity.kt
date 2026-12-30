@@ -385,6 +385,14 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             VoiceCommand.IDENTIFY_CURRENCY ->
                 openCameraMode(CameraMode.IDENTIFY_CURRENCY, HomeAction.IDENTIFY_CURRENCY)
             VoiceCommand.CALL_CAREGIVER -> callCaregiver()
+            VoiceCommand.OPEN_HISTORY -> {
+                ttsManager.stop()
+                startActivity(Intent(this, HistoryActivity::class.java))
+            }
+            VoiceCommand.OPEN_SETTINGS -> {
+                ttsManager.stop()
+                startActivity(Intent(this, SettingsActivity::class.java))
+            }
             VoiceCommand.FLASH_ON,
             VoiceCommand.FLASH_OFF,
             -> {
@@ -408,7 +416,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 viewModel.showCustomStatus(msg)
                 ttsManager.speak(msg)
             }
-            VoiceCommand.UNKNOWN -> {
+            else -> {
                 val msg = getString(R.string.voice_unknown_command, rawText)
                 viewModel.showCustomStatus(msg)
                 ttsManager.speak(msg)

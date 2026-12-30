@@ -66,6 +66,8 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private var activeLanguageCode = "en"
     private var activeLanguageTag = "en-US"
     private var handsFreeEnabled = true
+    private var allowConcurrentGuidanceSpeech = false
+    private var concurrentEchoGuardUntilMs = 0L
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -126,11 +128,20 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         ttsManager = TtsManager(this) { speaking, paused ->
             viewModel.onSpeechStateChanged(speaking, paused)
             if (speaking) {
-                speechManager.pauseForExternalEvent()
-            } else if (!paused && handsFreeEnabled && hasMicPermission() &&
-                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-            ) {
-                speechManager.resumeIfContinuous(120L)
+                if (!allowConcurrentGuidanceSpeech) {
+                    speechManager.pauseForExternalEvent()
+                }
+            } else {
+                val wasGuidanceSpeech = allowConcurrentGuidanceSpeech
+                if (wasGuidanceSpeech) {
+                    allowConcurrentGuidanceSpeech = false
+                    concurrentEchoGuardUntilMs = System.currentTimeMillis() + 1_000L
+                }
+                if (!paused && handsFreeEnabled && hasMicPermission() &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    speechManager.resumeIfContinuous(if (wasGuidanceSpeech) 80L else 120L)
+                }
             }
         }
         speechManager = SpeechCommandManager(this, this)
@@ -369,7 +380,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     getString(viewModel.uiState.value.mode.titleRes),
                 )
                 viewModel.onCameraReady(readyMessage)
-                ttsManager.speak(readyMessage)
+                speakConcurrentGuidance(readyMessage)
             }.onFailure { err ->
                 val message = getString(R.string.camera_start_failed, err.localizedMessage ?: "unknown error")
                 viewModel.onPermissionDenied(message)
@@ -651,8 +662,24 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     is ApiResult.Error -> getString(R.string.camera_upload_error, res.userMessage)
                 }
             }
+            val isSuccessResult = outcomeMessage.isNotBlank() &&
+                !outcomeMessage.startsWith("Could not complete analysis") &&
+                !outcomeMessage.startsWith("विश्लेषण")
             viewModel.onProcessingFailed(outcomeMessage)
-            ttsManager.speak(outcomeMessage)
+            if (isSuccessResult) {
+                speakConcurrentGuidance(getString(R.string.camera_result_commands_hint, outcomeMessage))
+            } else {
+                ttsManager.speak(outcomeMessage)
+            }
+        }
+    }
+
+    private fun speakConcurrentGuidance(message: String) {
+        allowConcurrentGuidanceSpeech = true
+        concurrentEchoGuardUntilMs = System.currentTimeMillis() + 15_000L
+        ttsManager.speak(message)
+        if (handsFreeEnabled && hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            speechManager.resumeIfContinuous(0L)
         }
     }
 
@@ -693,14 +720,41 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     }
 
     override fun onListeningError(userMessage: String) {
+        if (allowConcurrentGuidanceSpeech) {
+            speechManager.resumeIfContinuous(120L)
+            return
+        }
         viewModel.updateStatus(userMessage)
         audioCueHelper.playError()
         ttsManager.speak(userMessage)
     }
 
     override fun onCommandRecognized(command: VoiceCommand, rawText: String) {
+        if ((allowConcurrentGuidanceSpeech || System.currentTimeMillis() <= concurrentEchoGuardUntilMs) &&
+            com.accessai.app.voice.VoiceCommandParser.isWelcomeEcho(rawText)
+        ) {
+            speechManager.resumeIfContinuous(80L)
+            return
+        }
+        if (allowConcurrentGuidanceSpeech) {
+            allowConcurrentGuidanceSpeech = false
+            ttsManager.stop()
+        }
         when (command) {
-            VoiceCommand.CAPTURE -> capturePhoto()
+            VoiceCommand.CAPTURE -> {
+                if (viewModel.uiState.value.hasCapturedImage) {
+                    resetToLiveCamera()
+                } else {
+                    capturePhoto()
+                }
+            }
+            VoiceCommand.RETAKE -> resetToLiveCamera()
+            VoiceCommand.OPEN_GALLERY -> {
+                ttsManager.stop()
+                galleryPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            }
             VoiceCommand.REPEAT -> ttsManager.repeat()
             VoiceCommand.STOP -> {
                 ttsManager.stop()
@@ -710,7 +764,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             VoiceCommand.HELP -> {
                 val helpMsg = getString(R.string.camera_voice_help)
                 viewModel.updateStatus(helpMsg)
-                ttsManager.speak(helpMsg)
+                speakConcurrentGuidance(helpMsg)
             }
             VoiceCommand.DESCRIBE_SURROUNDINGS -> switchMode(CameraMode.DESCRIBE_SURROUNDINGS)
             VoiceCommand.READ_TEXT -> switchMode(CameraMode.READ_TEXT)
@@ -739,7 +793,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 viewModel.updateStatus(msg)
                 ttsManager.speak(msg)
             }
-            VoiceCommand.UNKNOWN -> {
+            else -> {
                 val msg = getString(R.string.voice_unknown_command, rawText)
                 viewModel.updateStatus(msg)
                 ttsManager.speak(msg)

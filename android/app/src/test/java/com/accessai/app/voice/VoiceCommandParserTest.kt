@@ -35,6 +35,12 @@ class VoiceCommandParserTest {
         assertEquals(VoiceCommand.HELP, VoiceCommandParser.parse("मदद"))
         assertEquals(VoiceCommand.IDENTIFY_CURRENCY, VoiceCommandParser.parse("Indian currency"))
         assertEquals(VoiceCommand.CALL_CAREGIVER, VoiceCommandParser.parse("आपत्कालीन कॉल"))
+        assertEquals(VoiceCommand.OPEN_HISTORY, VoiceCommandParser.parse("History"))
+        assertEquals(VoiceCommand.OPEN_SETTINGS, VoiceCommandParser.parse("Open settings"))
+        assertEquals(VoiceCommand.SUMMARIZE, VoiceCommandParser.parse("Summarize"))
+        assertEquals(VoiceCommand.CLOUD_OCR, VoiceCommandParser.parse("Cloud OCR"))
+        assertEquals(VoiceCommand.READ_LATEST, VoiceCommandParser.parse("Read latest"))
+        assertEquals(VoiceCommand.TEST_SERVER, VoiceCommandParser.parse("Test server"))
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.accessai.app.ui.history
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -17,21 +19,30 @@ import com.accessai.app.R
 import com.accessai.app.data.local.HistoryEntity
 import com.accessai.app.databinding.ActivityHistoryBinding
 import com.accessai.app.util.AccessibilityHelper
+import com.accessai.app.voice.SpeechCommandManager
 import com.accessai.app.voice.TtsManager
+import com.accessai.app.voice.VoiceCommand
+import com.accessai.app.voice.VoiceCommandParser
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 /**
  * Displays saved text-only history entries stored in Room Database.
- * Supports reading any entry aloud, deleting individual entries, and clearing all history.
+ * Supports hands-free voice commands, reading aloud, filtering, and deletion.
  */
-class HistoryActivity : AppCompatActivity() {
+class HistoryActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private lateinit var binding: ActivityHistoryBinding
     private lateinit var ttsManager: TtsManager
+    private lateinit var speechManager: SpeechCommandManager
     private lateinit var adapter: HistoryAdapter
     private var allEntries: List<HistoryEntity> = emptyList()
     private var activeFilter: Filter = Filter.ALL
+    private var activeLanguageTag = "en-US"
+    private var handsFreeEnabled = true
+    private var allowConcurrentGuidanceSpeech = false
+    private var concurrentEchoGuardUntilMs = 0L
+    private var announcedEntryCommands = false
 
     private enum class Filter { ALL, SCENES, TEXT }
 
@@ -44,7 +55,25 @@ class HistoryActivity : AppCompatActivity() {
         binding = ActivityHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ttsManager = TtsManager(this)
+        ttsManager = TtsManager(this) { speaking, paused ->
+            if (speaking) {
+                if (!allowConcurrentGuidanceSpeech) {
+                    speechManager.pauseForExternalEvent()
+                }
+            } else {
+                val wasGuidance = allowConcurrentGuidanceSpeech
+                if (wasGuidance) {
+                    allowConcurrentGuidanceSpeech = false
+                    concurrentEchoGuardUntilMs = System.currentTimeMillis() + 1_000L
+                }
+                if (!paused && handsFreeEnabled && hasMicPermission() &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    speechManager.resumeIfContinuous(if (wasGuidance) 80L else 120L)
+                }
+            }
+        }
+        speechManager = SpeechCommandManager(this, this)
         adapter = HistoryAdapter(
             onReadAloud = { entry -> ttsManager.speak("${entry.title}. ${entry.content}") },
             onDelete = { entry ->
@@ -63,7 +92,23 @@ class HistoryActivity : AppCompatActivity() {
         observeSettingsAndHistory()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (handsFreeEnabled && hasMicPermission()) {
+            speechManager.setContinuousMode(true, activeLanguageTag)
+            if ((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentGuidanceSpeech) {
+                speechManager.resumeIfContinuous(0L)
+            }
+        }
+    }
+
+    override fun onPause() {
+        speechManager.pauseForExternalEvent()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        speechManager.destroy()
         ttsManager.shutdown()
         super.onDestroy()
     }
@@ -111,8 +156,22 @@ class HistoryActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     app.settingsDataStore.settingsFlow.collect { settings ->
+                        val locale = AccessibilityHelper.localeForCode(settings.languageCode)
+                        activeLanguageTag = locale.toLanguageTag()
                         ttsManager.setSpeechRate(settings.speechRate)
-                        ttsManager.setLanguage(AccessibilityHelper.localeForCode(settings.languageCode))
+                        ttsManager.setLanguage(locale)
+                        handsFreeEnabled = settings.handsFreeVoiceEnabled
+                        speechManager.setContinuousMode(
+                            enabled = handsFreeEnabled && hasMicPermission(),
+                            languageTag = activeLanguageTag,
+                        )
+                        if (!handsFreeEnabled) {
+                            speechManager.pauseForExternalEvent()
+                        } else if (((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentGuidanceSpeech) &&
+                            hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                        ) {
+                            speechManager.resumeIfContinuous(0L)
+                        }
                     }
                 }
                 launch {
@@ -120,6 +179,10 @@ class HistoryActivity : AppCompatActivity() {
                         allEntries = entries
                         applyFilter()
                         binding.btnClearAllHistory.isEnabled = entries.isNotEmpty()
+                        if (!announcedEntryCommands) {
+                            announcedEntryCommands = true
+                            speakConcurrentGuidance(getString(R.string.history_intro_commands, entries.size))
+                        }
                     }
                 }
             }
@@ -160,6 +223,65 @@ class HistoryActivity : AppCompatActivity() {
         for ((button, selected) in mapping) {
             button.setBackgroundColor(if (selected) primary else surface)
             button.setTextColor(if (selected) onPrimary else textPrimary)
+        }
+    }
+
+    private fun hasMicPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.RECORD_AUDIO,
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun speakConcurrentGuidance(message: String) {
+        allowConcurrentGuidanceSpeech = true
+        concurrentEchoGuardUntilMs = System.currentTimeMillis() + 14_000L
+        ttsManager.speak(message)
+        if (handsFreeEnabled && hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            speechManager.resumeIfContinuous(0L)
+        }
+    }
+
+    override fun onListeningStarted() = Unit
+
+    override fun onListeningEnded() = Unit
+
+    override fun onListeningError(userMessage: String) {
+        if (allowConcurrentGuidanceSpeech) {
+            speechManager.resumeIfContinuous(120L)
+            return
+        }
+        ttsManager.speak(userMessage)
+    }
+
+    override fun onCommandRecognized(command: VoiceCommand, rawText: String) {
+        if ((allowConcurrentGuidanceSpeech || System.currentTimeMillis() <= concurrentEchoGuardUntilMs) &&
+            VoiceCommandParser.isWelcomeEcho(rawText)
+        ) {
+            speechManager.resumeIfContinuous(80L)
+            return
+        }
+        if (allowConcurrentGuidanceSpeech) {
+            allowConcurrentGuidanceSpeech = false
+            ttsManager.stop()
+        }
+        when (command) {
+            VoiceCommand.READ_LATEST -> {
+                val top = adapter.currentList.firstOrNull()
+                if (top == null) {
+                    ttsManager.speak(getString(R.string.history_nothing_to_read))
+                } else {
+                    ttsManager.speak("${top.title}. ${top.content}")
+                }
+            }
+            VoiceCommand.FILTER_ALL -> setFilter(Filter.ALL)
+            VoiceCommand.FILTER_SCENES -> setFilter(Filter.SCENES)
+            VoiceCommand.FILTER_TEXT -> setFilter(Filter.TEXT)
+            VoiceCommand.CLEAR -> binding.btnClearAllHistory.performClick()
+            VoiceCommand.REPEAT -> ttsManager.repeat()
+            VoiceCommand.STOP -> ttsManager.stop()
+            VoiceCommand.GO_BACK -> finish()
+            else -> ttsManager.speak(getString(R.string.voice_unknown_command, rawText))
         }
     }
 }

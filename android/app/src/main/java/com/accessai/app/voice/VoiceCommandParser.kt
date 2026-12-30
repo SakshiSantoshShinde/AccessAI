@@ -25,6 +25,126 @@ object VoiceCommandParser {
 
             matchesAny(
                 normalized,
+                "open history", "history", "saved history", "show history",
+                "इतिहास",
+            ) -> VoiceCommand.OPEN_HISTORY
+
+            matchesAny(
+                normalized,
+                "open settings", "settings", "preferences",
+                "सेटिंग", "सेटिंग्स", "सेटिंग्ज",
+            ) -> VoiceCommand.OPEN_SETTINGS
+
+            matchesAny(
+                normalized,
+                "retake", "take another", "re capture", "recapture", "reset camera",
+                "फिर से लें", "पुन्हा काढा",
+            ) -> VoiceCommand.RETAKE
+
+            matchesAny(
+                normalized,
+                "gallery", "open gallery", "choose photo", "select photo",
+                "गैलरी", "गॅलरी",
+            ) -> VoiceCommand.OPEN_GALLERY
+
+            matchesAny(
+                normalized,
+                "summarize", "summary", "summarize text", "short summary",
+                "सारांश",
+            ) -> VoiceCommand.SUMMARIZE
+
+            matchesAny(
+                normalized,
+                "cloud ocr", "cloud text", "cloud fallback",
+                "क्लाउड",
+            ) -> VoiceCommand.CLOUD_OCR
+
+            matchesAny(
+                normalized,
+                "copy text", "copy",
+                "कॉपी",
+            ) -> VoiceCommand.COPY_TEXT
+
+            matchesAny(
+                normalized,
+                "read latest", "read recent", "read first", "read last",
+                "ताज़ा पढ़ें", "नवीनतम वाचा", "ऐका",
+            ) -> VoiceCommand.READ_LATEST
+
+            matchesAny(
+                normalized,
+                "filter scenes", "only scenes", "scenes",
+                "दृश्य", "दृश्ये",
+            ) -> VoiceCommand.FILTER_SCENES
+
+            matchesAny(
+                normalized,
+                "filter text", "only text",
+                "केवल टेक्स्ट", "फक्त मजकूर",
+            ) -> VoiceCommand.FILTER_TEXT
+
+            matchesAny(
+                normalized,
+                "filter all", "show all", "all entries",
+                "सभी", "सर्व",
+            ) -> VoiceCommand.FILTER_ALL
+
+            matchesAny(
+                normalized,
+                "clear all", "clear conversation", "clear chat", "clear history", "clear",
+                "साफ़ करें", "साफ करा", "सारा हटाएं", "सर्व हटवा",
+            ) -> VoiceCommand.CLEAR
+
+            matchesAny(
+                normalized,
+                "english", "set english",
+                "अंग्रेज़ी", "इंग्रजी",
+            ) -> VoiceCommand.SET_ENGLISH
+
+            matchesAny(
+                normalized,
+                "hindi", "set hindi",
+                "हिंदी",
+            ) -> VoiceCommand.SET_HINDI
+
+            matchesAny(
+                normalized,
+                "marathi", "set marathi",
+                "मराठी",
+            ) -> VoiceCommand.SET_MARATHI
+
+            matchesAny(
+                normalized,
+                "faster", "speak faster", "speed up", "increase speed",
+                "तेज़", "वेगवान",
+            ) -> VoiceCommand.RATE_FASTER
+
+            matchesAny(
+                normalized,
+                "slower", "speak slower", "slow down", "decrease speed",
+                "धीमा", "हळू",
+            ) -> VoiceCommand.RATE_SLOWER
+
+            matchesAny(
+                normalized,
+                "test voice", "sample voice",
+                "आवाज़ जांचें", "आवाज तपासा",
+            ) -> VoiceCommand.TEST_VOICE
+
+            matchesAny(
+                normalized,
+                "high contrast", "dark mode", "contrast",
+                "कॉन्ट्रास्ट", "डार्क मोड",
+            ) -> VoiceCommand.TOGGLE_HIGH_CONTRAST
+
+            matchesAny(
+                normalized,
+                "test server", "test connection", "check server",
+                "सर्वर जांचें", "सर्व्हर तपासा",
+            ) -> VoiceCommand.TEST_SERVER
+
+            matchesAny(
+                normalized,
                 "go back", "back", "home", "exit", "close", "previous",
                 "वापस", "पीछे", "मागे", "होम",
             ) -> VoiceCommand.GO_BACK
@@ -127,10 +247,19 @@ object VoiceCommandParser {
             "listening from start",
             "available commands",
             "available voice commands",
+            "welcome to accessai",
             "accessai",
             "access ai",
-            "शुरू से सुनना",
-            "सुरुवातीपासून ऐकणे",
+            "camera ready",
+            "scanning text",
+            "history opened",
+            "settings opened",
+            "ask any question",
+            "आपका स्वागत है",
+            "आपले स्वागत आहे",
+            "उपलब्ध कमांड",
+            "तयार आहे",
+            "तैयार है",
         )
         if (welcomePhrases.any { normalized.contains(it) }) {
             return true
@@ -143,6 +272,12 @@ object VoiceCommandParser {
             listOf("indian currency", "भारतीय नोट", "भारतीय चलन"),
             listOf("ask a question", "प्रश्न पूछें", "प्रश्न विचारा"),
             listOf("emergency call", "आपातकालीन कॉल", "आपत्कालीन कॉल"),
+            listOf("capture", "कैप्चर", "कॅप्चर"),
+            listOf("flash on", "flash off", "फ्लैश चालू", "फ्लॅश सुरू"),
+            listOf("summarize", "cloud ocr", "copy text", "सारांश", "क्लाउड"),
+            listOf("read latest", "filter scenes", "clear all", "ताज़ा पढ़ें", "नवीनतम वाचा"),
+            listOf("test server", "high contrast", "faster", "slower"),
+            listOf("go back", "repeat", "stop", "वापस", "मागे"),
         ).count { aliases -> aliases.any { normalized.contains(it) } }
 
         return commandGroupMatches >= 2

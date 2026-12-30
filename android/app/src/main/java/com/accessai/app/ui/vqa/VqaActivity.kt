@@ -55,6 +55,8 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     private var activeLanguageTag = "en-US"
     private var handsFreeEnabled = true
     private var isTypingManually = false
+    private var allowConcurrentGuidanceSpeech = false
+    private var concurrentEchoGuardUntilMs = 0L
 
     private val app: AccessAiApp
         get() = application as AccessAiApp
@@ -84,11 +86,20 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         ttsManager = TtsManager(this) { speaking, paused ->
             viewModel.onSpeechStateChanged(speaking, paused)
             if (speaking) {
-                speechManager.pauseForExternalEvent()
-            } else if (!paused && handsFreeEnabled && !isTypingManually && hasMicPermission() &&
-                lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-            ) {
-                speechManager.resumeIfContinuous(120L)
+                if (!allowConcurrentGuidanceSpeech) {
+                    speechManager.pauseForExternalEvent()
+                }
+            } else {
+                val wasGuidance = allowConcurrentGuidanceSpeech
+                if (wasGuidance) {
+                    allowConcurrentGuidanceSpeech = false
+                    concurrentEchoGuardUntilMs = System.currentTimeMillis() + 1_000L
+                }
+                if (!paused && handsFreeEnabled && !isTypingManually && hasMicPermission() &&
+                    lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                ) {
+                    speechManager.resumeIfContinuous(if (wasGuidance) 80L else 120L)
+                }
             }
         }
         speechManager = SpeechCommandManager(this, this)
@@ -112,6 +123,8 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 getString(R.string.vqa_ready_prompt)
             }
             viewModel.setStatus(prompt)
+            allowConcurrentGuidanceSpeech = true
+            concurrentEchoGuardUntilMs = System.currentTimeMillis() + 12_000L
             ttsManager.speak(prompt)
         }
     }
@@ -120,7 +133,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         super.onResume()
         if (handsFreeEnabled && !isTypingManually && hasMicPermission()) {
             speechManager.setContinuousMode(true, activeLanguageTag)
-            if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
+            if ((!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) || allowConcurrentGuidanceSpeech) {
                 speechManager.resumeIfContinuous(0L)
             }
         }
@@ -351,12 +364,26 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
     }
 
     override fun onListeningError(userMessage: String) {
+        if (allowConcurrentGuidanceSpeech) {
+            speechManager.resumeIfContinuous(120L)
+            return
+        }
         viewModel.setStatus(userMessage)
         audioCueHelper.playError()
         ttsManager.speak(userMessage)
     }
 
     override fun onCommandRecognized(command: VoiceCommand, rawText: String) {
+        if ((allowConcurrentGuidanceSpeech || System.currentTimeMillis() <= concurrentEchoGuardUntilMs) &&
+            com.accessai.app.voice.VoiceCommandParser.isWelcomeEcho(rawText)
+        ) {
+            speechManager.resumeIfContinuous(80L)
+            return
+        }
+        if (allowConcurrentGuidanceSpeech) {
+            allowConcurrentGuidanceSpeech = false
+            ttsManager.stop()
+        }
         when (command) {
             VoiceCommand.REPEAT -> ttsManager.repeat()
             VoiceCommand.STOP -> {
@@ -364,6 +391,11 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                 viewModel.setStatus(getString(R.string.voice_stopped))
             }
             VoiceCommand.GO_BACK -> finish()
+            VoiceCommand.CLEAR -> {
+                val msg = getString(R.string.vqa_cleared)
+                viewModel.clearConversation(msg)
+                ttsManager.speak(msg)
+            }
             else -> {
                 // Any spoken question (e.g. "What color is the bottle?") is submitted to VQA.
                 if (rawText.isNotBlank()) {
