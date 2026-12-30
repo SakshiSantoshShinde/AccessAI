@@ -38,8 +38,14 @@ class AccessAiApp : Application() {
         visionRepository = VisionRepository(baseUrlProvider = { currentBackendUrl })
 
         appScope.launch {
+            var warmedUp = false
             settingsDataStore.settingsFlow.collect { settings ->
                 currentBackendUrl = settings.backendBaseUrl
+                if (!warmedUp) {
+                    warmedUp = true
+                    // Silently wake Render free-tier server at app launch so first photo is fast.
+                    launch { visionRepository.checkHealth() }
+                }
             }
         }
     }

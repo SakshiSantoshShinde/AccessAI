@@ -88,7 +88,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             } else if (!paused && handsFreeEnabled && !isTypingManually && hasMicPermission() &&
                 lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             ) {
-                speechManager.resumeIfContinuous(400L)
+                speechManager.resumeIfContinuous(120L)
             }
         }
         speechManager = SpeechCommandManager(this, this)
@@ -121,7 +121,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         if (handsFreeEnabled && !isTypingManually && hasMicPermission()) {
             speechManager.setContinuousMode(true, activeLanguageTag)
             if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
-                speechManager.resumeIfContinuous(450L)
+                speechManager.resumeIfContinuous(0L)
             }
         }
     }
@@ -339,7 +339,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         pendingVoiceRunnable?.let { mainHandler.removeCallbacks(it) }
         val runnable = Runnable { speechManager.startListening(activeLanguageTag) }
         pendingVoiceRunnable = runnable
-        mainHandler.postDelayed(runnable, 200L)
+        mainHandler.postDelayed(runnable, 100L)
     }
 
     override fun onListeningStarted() {
@@ -399,7 +399,7 @@ class VqaActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     } else if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow() &&
                         hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
                     ) {
-                        speechManager.resumeIfContinuous(400L)
+                        speechManager.resumeIfContinuous(80L)
                     }
                 }
             }

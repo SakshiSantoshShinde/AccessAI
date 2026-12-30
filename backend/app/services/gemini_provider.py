@@ -8,6 +8,9 @@ from app.services.base_provider import ProviderTextResult, VisionProvider
 from app.services.image_service import PreparedImage
 
 
+_CLIENT_CACHE: dict[str, Any] = {}
+
+
 class GeminiVisionProvider(VisionProvider):
     """Google Gemini API provider using the official `google-genai` SDK."""
 
@@ -27,7 +30,11 @@ class GeminiVisionProvider(VisionProvider):
                 error_code="SDK_NOT_INSTALLED",
                 status_code=500,
             ) from exc
-        return genai.Client(api_key=self.api_key), types
+        client = _CLIENT_CACHE.get(self.api_key)
+        if client is None:
+            client = genai.Client(api_key=self.api_key)
+            _CLIENT_CACHE[self.api_key] = client
+        return client, types
 
     def _generate_sync(self, prompt: str, jpeg_bytes: bytes | None) -> str:
         client, types = self._build_client_and_types()
@@ -41,7 +48,7 @@ class GeminiVisionProvider(VisionProvider):
                 contents=contents,
                 config=types.GenerateContentConfig(
                     temperature=0.2,
-                    max_output_tokens=600,
+                    max_output_tokens=350,
                 ),
             )
         except Exception as exc:

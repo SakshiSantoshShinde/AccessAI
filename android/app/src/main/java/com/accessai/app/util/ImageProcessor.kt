@@ -30,9 +30,16 @@ object ImageProcessor {
 
     const val MAX_DIMENSION_PX = 1024
     const val JPEG_QUALITY = 80
+    const val CLOUD_AI_DIMENSION_PX = 768
+    const val CLOUD_AI_JPEG_QUALITY = 72
     private const val TEMP_FILE_NAME = "accessai_latest_capture.jpg"
 
-    fun processFromFile(context: Context, sourceFile: File): Result<ProcessedImage> {
+    fun processFromFile(
+        context: Context,
+        sourceFile: File,
+        maxDimensionPx: Int = MAX_DIMENSION_PX,
+        jpegQuality: Int = JPEG_QUALITY,
+    ): Result<ProcessedImage> {
         return runCatching {
             val orientation = ExifInterface(sourceFile.absolutePath).getAttributeInt(
                 ExifInterface.TAG_ORIENTATION,
@@ -42,20 +49,25 @@ object ImageProcessor {
             BitmapFactory.decodeFile(sourceFile.absolutePath, bounds)
 
             val decodeOptions = BitmapFactory.Options().apply {
-                inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, MAX_DIMENSION_PX)
+                inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDimensionPx)
             }
             val rawBitmap = BitmapFactory.decodeFile(sourceFile.absolutePath, decodeOptions)
                 ?: error("Could not decode captured image.")
 
             try {
-                writeProcessedBitmap(context, rawBitmap, orientation)
+                writeProcessedBitmap(context, rawBitmap, orientation, maxDimensionPx, jpegQuality)
             } finally {
                 rawBitmap.recycle()
             }
         }
     }
 
-    fun processFromUri(context: Context, uri: Uri): Result<ProcessedImage> {
+    fun processFromUri(
+        context: Context,
+        uri: Uri,
+        maxDimensionPx: Int = MAX_DIMENSION_PX,
+        jpegQuality: Int = JPEG_QUALITY,
+    ): Result<ProcessedImage> {
         return runCatching {
             val orientation = context.contentResolver.openInputStream(uri)?.use { stream ->
                 ExifInterface(stream).getAttributeInt(
@@ -70,14 +82,14 @@ object ImageProcessor {
             } ?: error("Could not read selected image.")
 
             val decodeOptions = BitmapFactory.Options().apply {
-                inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, MAX_DIMENSION_PX)
+                inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight, maxDimensionPx)
             }
             val rawBitmap = context.contentResolver.openInputStream(uri)?.use { stream ->
                 BitmapFactory.decodeStream(stream, null, decodeOptions)
             } ?: error("Could not decode selected image.")
 
             try {
-                writeProcessedBitmap(context, rawBitmap, orientation)
+                writeProcessedBitmap(context, rawBitmap, orientation, maxDimensionPx, jpegQuality)
             } finally {
                 rawBitmap.recycle()
             }
@@ -93,9 +105,11 @@ object ImageProcessor {
         context: Context,
         source: Bitmap,
         exifOrientation: Int,
+        maxDimensionPx: Int,
+        jpegQuality: Int,
     ): ProcessedImage {
         val rotated = rotateBitmapIfNeeded(source, exifOrientation)
-        val scaled = scaleDownIfNeeded(rotated, MAX_DIMENSION_PX)
+        val scaled = scaleDownIfNeeded(rotated, maxDimensionPx)
         if (rotated !== source && rotated !== scaled) {
             rotated.recycle()
         }
@@ -103,7 +117,7 @@ object ImageProcessor {
         val outDir = File(context.cacheDir, "captures").apply { mkdirs() }
         val outFile = File(outDir, TEMP_FILE_NAME)
         FileOutputStream(outFile).use { fos ->
-            if (!scaled.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, fos)) {
+            if (!scaled.compress(Bitmap.CompressFormat.JPEG, jpegQuality, fos)) {
                 error("Failed to compress image as JPEG.")
             }
         }

@@ -86,7 +86,7 @@ async def validate_and_prepare_image(upload: UploadFile, settings: Settings) -> 
 
         processed_width, processed_height = rgb_image.size
         output = BytesIO()
-        rgb_image.save(output, format="JPEG", quality=82, optimize=True)
+        rgb_image.save(output, format="JPEG", quality=78, optimize=False)
         jpeg_bytes = output.getvalue()
 
     meta = ImageMeta(

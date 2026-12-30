@@ -66,7 +66,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             speechManager.setContinuousMode(handsFreeEnabled, activeLanguageTag)
             if (!ttsManager.isSpeakingNow()) {
                 if (handsFreeEnabled) {
-                    speechManager.resumeIfContinuous(250L)
+                    speechManager.resumeIfContinuous(0L)
                 } else {
                     beginPushToTalk()
                 }
@@ -107,7 +107,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             } else if (!paused && handsFreeEnabled && hasMicPermission() &&
                 lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             ) {
-                speechManager.resumeIfContinuous(400L)
+                speechManager.resumeIfContinuous(120L)
             }
         }
         speechManager = SpeechCommandManager(this, this)
@@ -116,10 +116,6 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         setupActionListeners()
         observeUiState()
         observeSettings()
-
-        if (savedInstanceState == null && !AccessibilityHelper.isTalkBackActive(this)) {
-            ttsManager.speak(getString(R.string.home_welcome_message))
-        }
     }
 
     override fun onResume() {
@@ -133,7 +129,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         } else {
             speechManager.setContinuousMode(true, activeLanguageTag)
             if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
-                speechManager.resumeIfContinuous(450L)
+                speechManager.resumeIfContinuous(0L)
             }
         }
     }
@@ -293,7 +289,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             speechManager.startListening(activeLanguageTag)
         }
         pendingVoiceStartRunnable = runnable
-        mainHandler.postDelayed(runnable, 200L)
+        mainHandler.postDelayed(runnable, 100L)
     }
 
     private fun observeSettings() {
@@ -317,7 +313,7 @@ class HomeActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     } else if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow() &&
                         hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
                     ) {
-                        speechManager.resumeIfContinuous(400L)
+                        speechManager.resumeIfContinuous(80L)
                     }
 
                     val statusSize = if (settings.largeTextMode) 20f else 16f

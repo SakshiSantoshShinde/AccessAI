@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">AccessAI</string>
     <string name="home_subtitle">सार्वत्रिक दृश्य सहाय्य</string>
-    <string name="home_welcome_message">AccessAI मध्ये आपले स्वागत आहे. हँड्स-फ्री व्हॉइस सुरू आहे. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, आपत्कालीन कॉल, पुन्हा सांगा, थांबा, किंवा मदत.</string>
+    <string name="home_welcome_message">सुरुवातीपासून ऐकणे सुरू आहे. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, आपत्कालीन कॉल, पुन्हा सांगा, किंवा थांबा.</string>
     <string name="phase_badge">v1.0 • SDG 10 दृश्य सहाय्यक</string>
     <string name="audio_on_badge">ऑडिओ सुरू</string>
 
@@ -41,7 +41,7 @@
     <string name="desc_go_back">होम स्क्रीनवर परत जा.</string>
 
     <string name="camera_initializing">कॅमेरा सुरू होत आहे…</string>
-    <string name="camera_ready_prompt">%1$s साठी कॅमेरा तयार आहे. फोन समोर धरा आणि कॅप्चर दाबा किंवा कॅप्चर बोला.</string>
+    <string name="camera_ready_prompt">%1$s तयार आहे. कॅप्चर बोला.</string>
     <string name="camera_processing">फोटो तयार होत आहे. कृपया प्रतीक्षा करा.</string>
     <string name="camera_not_ready">कॅमेरा अजून सुरू होत आहे. कृपया थोड्या वेळाने प्रयत्न करा.</string>
     <string name="camera_permission_rationale">फोटो काढण्यासाठी कॅमेरा परवानगी आवश्यक आहे. आपण गॅलरीतूनही फोटो निवडू शकता.</string>
@@ -189,7 +189,7 @@
     <string name="voice_listening_status">तुमच्या कमांडची वाट पाहत आहे…</string>
     <string name="voice_permission_denied">व्हॉइस कमांडसाठी मायक्रोफोन परवानगी आवश्यक आहे. आपण बटणे वापरू शकता.</string>
     <string name="voice_stopped">आवाज थांबवला.</string>
-    <string name="voice_unknown_command">मी %1$s ऐकले, पण कमांड ओळखता आला नाही. मदत म्हणून कमांड ऐका.</string>
+    <string name="voice_unknown_command">मी %1$s ऐकले. बोला: परिसराचे वर्णन, मजकूर वाचा, वस्तू ओळखा, भारतीय चलन, प्रश्न विचारा, किंवा आपत्कालीन कॉल.</string>
     <string name="voice_capture_on_home">प्रथम कॅमेरा मोड निवडा, जसे परिसराचे वर्णन किंवा मजकूर वाचा.</string>
     <string name="voice_already_home">तुम्ही आधीच होम स्क्रीनवर आहात.</string>
 

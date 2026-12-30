@@ -53,10 +53,15 @@ class SpeechCommandManager(
         stopListening()
     }
 
-    fun resumeIfContinuous(delayMs: Long = 350L) {
+    fun resumeIfContinuous(delayMs: Long = 120L) {
         isPausedExternally = false
         if (!continuousEnabled) return
-        scheduleRestart(delayMs)
+        if (delayMs <= 0L) {
+            cancelPendingRestart()
+            startListening(activeLanguageTag)
+        } else {
+            scheduleRestart(delayMs)
+        }
     }
 
     fun startListening(languageTag: String = activeLanguageTag) {
@@ -84,6 +89,9 @@ class SpeechCommandManager(
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 550L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 400L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 200L)
             }
 
             isListening = true
@@ -93,7 +101,7 @@ class SpeechCommandManager(
             isListening = false
             listener.onListeningEnded()
             if (continuousEnabled && !isPausedExternally) {
-                scheduleRestart(1500L)
+                scheduleRestart(400L)
             }
         }
     }
@@ -155,16 +163,16 @@ class SpeechCommandManager(
                         listener.onListeningError(mapErrorMessage(error))
                     }
                     isSilenceOrNoMatch -> {
-                        // Silently re-arm in hands-free mode instead of repeating error speech.
-                        scheduleRestart(800L)
+                        // Silently re-arm fast in hands-free mode instead of repeating error speech.
+                        scheduleRestart(120L)
                     }
                     error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {
-                        scheduleRestart(1500L)
+                        scheduleRestart(350L)
                     }
                     error == SpeechRecognizer.ERROR_CLIENT -> Unit
                     else -> {
                         listener.onListeningError(mapErrorMessage(error))
-                        scheduleRestart(2500L)
+                        scheduleRestart(800L)
                     }
                 }
             } else if (error != SpeechRecognizer.ERROR_CLIENT) {

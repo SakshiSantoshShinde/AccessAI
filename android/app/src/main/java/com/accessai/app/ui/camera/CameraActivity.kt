@@ -130,7 +130,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             } else if (!paused && handsFreeEnabled && hasMicPermission() &&
                 lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             ) {
-                speechManager.resumeIfContinuous(400L)
+                speechManager.resumeIfContinuous(120L)
             }
         }
         speechManager = SpeechCommandManager(this, this)
@@ -147,7 +147,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         if (handsFreeEnabled && hasMicPermission()) {
             speechManager.setContinuousMode(true, activeLanguageTag)
             if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow()) {
-                speechManager.resumeIfContinuous(450L)
+                speechManager.resumeIfContinuous(0L)
             }
         }
     }
@@ -400,9 +400,15 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
                     audioCueHelper.playCaptureSuccess()
+                    val (targetDim, targetQuality) = imageTargetForMode(viewModel.uiState.value.mode)
                     lifecycleScope.launch {
                         val result = withContext(Dispatchers.IO) {
-                            ImageProcessor.processFromFile(this@CameraActivity, rawFile).also {
+                            ImageProcessor.processFromFile(
+                                context = this@CameraActivity,
+                                sourceFile = rawFile,
+                                maxDimensionPx = targetDim,
+                                jpegQuality = targetQuality,
+                            ).also {
                                 rawFile.delete()
                             }
                         }
@@ -426,9 +432,15 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
 
     private fun processSelectedImage(uri: android.net.Uri) {
         viewModel.onProcessingStarted(getString(R.string.camera_processing))
+        val (targetDim, targetQuality) = imageTargetForMode(viewModel.uiState.value.mode)
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                ImageProcessor.processFromUri(this@CameraActivity, uri)
+                ImageProcessor.processFromUri(
+                    context = this@CameraActivity,
+                    uri = uri,
+                    maxDimensionPx = targetDim,
+                    jpegQuality = targetQuality,
+                )
             }
             if (result.isSuccess) {
                 audioCueHelper.playCaptureSuccess()
@@ -503,10 +515,18 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
                     } else if (!ttsManager.isSpeakingNow() && !ttsManager.isPausedNow() &&
                         hasMicPermission() && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
                     ) {
-                        speechManager.resumeIfContinuous(400L)
+                        speechManager.resumeIfContinuous(80L)
                     }
                 }
             }
+        }
+    }
+
+    private fun imageTargetForMode(mode: CameraMode): Pair<Int, Int> {
+        return if (mode == CameraMode.READ_TEXT) {
+            ImageProcessor.MAX_DIMENSION_PX to ImageProcessor.JPEG_QUALITY
+        } else {
+            ImageProcessor.CLOUD_AI_DIMENSION_PX to ImageProcessor.CLOUD_AI_JPEG_QUALITY
         }
     }
 
@@ -524,7 +544,6 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
         val uploadingMsg = getString(R.string.camera_uploading)
         val language = currentLanguageCode()
         viewModel.onProcessingStarted(uploadingMsg)
-        ttsManager.speak(uploadingMsg)
 
         lifecycleScope.launch {
             val outcomeMessage = when (state.mode) {
@@ -662,7 +681,7 @@ class CameraActivity : AppCompatActivity(), SpeechCommandManager.Listener {
             speechManager.startListening(activeLanguageTag)
         }
         pendingVoiceStartRunnable = runnable
-        mainHandler.postDelayed(runnable, 200L)
+        mainHandler.postDelayed(runnable, 100L)
     }
 
     override fun onListeningStarted() {
